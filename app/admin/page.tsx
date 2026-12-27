@@ -29,7 +29,7 @@ export default async function AdminPage() {
       supabase
         .from('classes')
         .select(
-          'id, name, college_name, department, semester, academic_year, invite_code'
+          'id, name, department, semester, academic_year, invite_code, colleges ( name )'
         )
         .order('created_at', { ascending: false }),
       supabase.from('class_members').select('class_id, user_id, role, batch'),
@@ -41,26 +41,29 @@ export default async function AdminPage() {
     nameById.set(p.id, p.full_name || 'Unnamed Student')
   }
 
-  const adminClasses: AdminClass[] = (classes || []).map((cls) => ({
-    id: cls.id,
-    name: cls.name,
-    collegeName: cls.college_name,
-    department: cls.department,
-    semester: cls.semester,
-    academicYear: cls.academic_year,
-    inviteCode: cls.invite_code,
-    members: (members || [])
-      .filter((m) => m.class_id === cls.id)
-      .map((m) => ({
-        userId: m.user_id,
-        fullName: nameById.get(m.user_id) || 'Unnamed Student',
-        role: m.role,
-        batch: m.batch,
-      })),
-  }))
+  const adminClasses: AdminClass[] = (classes || []).map((cls: any) => {
+    const college = Array.isArray(cls.colleges) ? cls.colleges[0] : cls.colleges
+    return {
+      id: cls.id,
+      name: cls.name,
+      collegeName: college?.name || null,
+      department: cls.department,
+      semester: cls.semester,
+      academicYear: cls.academic_year,
+      inviteCode: cls.invite_code,
+      members: (members || [])
+        .filter((m) => m.class_id === cls.id)
+        .map((m) => ({
+          userId: m.user_id,
+          fullName: nameById.get(m.user_id) || 'Unnamed Student',
+          role: m.role,
+          batch: m.batch,
+        })),
+    }
+  })
 
   return (
-    <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100">
+    <div className="min-h-screen text-zinc-900 dark:text-zinc-100">
       <header className="sticky top-0 z-30 bg-white/80 dark:bg-zinc-900/80 backdrop-blur-md border-b border-zinc-200/80 dark:border-zinc-800/80">
         <div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between">
           <div className="flex items-center gap-3">
