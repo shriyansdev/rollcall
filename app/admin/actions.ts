@@ -34,8 +34,10 @@ function generateInviteCode() {
 }
 
 export async function adminCreateClass(formData: FormData) {
-  const { error: authError, supabase } = await requireAdmin()
-  if (authError || !supabase) return { error: authError || 'Unauthorized' }
+  const { error: authError, supabase, user } = await requireAdmin()
+  if (authError || !supabase || !user) {
+    return { error: authError || 'Unauthorized' }
+  }
 
   const collegeName = String(formData.get('collegeName') || '').trim()
   const name = String(formData.get('className') || '').trim()
@@ -77,6 +79,7 @@ export async function adminCreateClass(formData: FormData) {
     semester,
     academic_year: academicYear,
     invite_code: inviteCode,
+    created_by: user.id,
   })
 
   if (error) return { error: error.message }
