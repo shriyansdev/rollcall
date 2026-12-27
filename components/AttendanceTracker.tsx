@@ -84,7 +84,7 @@ export function AttendanceTracker({
   const router = useRouter()
   const [localLectures, setLocalLectures] = useState<LectureItem[]>(lectures)
   const [busyId, setBusyId] = useState<string | null>(null)
-  const [markingAll, setMarkingAll] = useState(false)
+  const [markingAll, setMarkingAll] = useState<'present' | 'absent' | null>(null)
 
   // Keep optimistic state in sync when server data refreshes or date changes
   useEffect(() => {
@@ -100,6 +100,9 @@ export function AttendanceTracker({
   const allMarkedPresent =
     activeLectures.length > 0 &&
     activeLectures.every((l) => l.myStatus === 'present')
+  const allMarkedAbsent =
+    activeLectures.length > 0 &&
+    activeLectures.every((l) => l.myStatus === 'absent')
   const allCancelled =
     localLectures.length > 0 && localLectures.every((l) => l.isCancelled)
 
@@ -145,7 +148,7 @@ export function AttendanceTracker({
     const targetIds = activeLectures.map((l) => l.id)
 
     // Optimistic update
-    setMarkingAll(true)
+    setMarkingAll('present')
     setLocalLectures((prev) =>
       prev.map((l) =>
         !l.isCancelled ? { ...l, myStatus: 'present' } : l
@@ -153,7 +156,7 @@ export function AttendanceTracker({
     )
 
     const res = await markAllPresent(classId, targetIds)
-    setMarkingAll(false)
+    setMarkingAll(null)
 
     if (res?.error) {
       setLocalLectures(snapshot)
@@ -161,6 +164,35 @@ export function AttendanceTracker({
       return
     }
     toast.success(`Marked ${targetIds.length} lectures present`)
+    router.refresh()
+  }
+
+  async function handleMarkAllAbsent() {
+    if (isFutureDate || activeLectures.length === 0 || allMarkedAbsent) return
+
+    const snapshot = localLectures
+    const targetIds = activeLectures.map((l) => l.id)
+
+    // Optimistic update
+    setMarkingAll('absent')
+    setLocalLectures((prev) =>
+      prev.map((l) =>
+        !l.isCancelled ? { ...l, myStatus: 'absent' } : l
+      )
+    )
+
+    const results = await Promise.all(
+      targetIds.map((id) => markAttendance(classId, id, 'absent'))
+    )
+    setMarkingAll(null)
+
+    const failed = results.find((r) => r?.error)
+    if (failed?.error) {
+      setLocalLectures(snapshot)
+      toast.error(failed.error)
+      return
+    }
+    toast.success(`Marked ${targetIds.length} lectures absent`)
     router.refresh()
   }
 
@@ -257,12 +289,30 @@ export function AttendanceTracker({
         </div>
       )}
 
-      {/* Mark all present (only in mark mode, non-future) */}
+      {/* Bulk actions: Mark all absent & Mark all present (only in mark mode, non-future) */}
       {mode === 'mark' && !isFutureDate && activeLectures.length > 0 && (
-        <div className="flex justify-end">
+        <div className="flex flex-wrap justify-end gap-2">
           <button
             type="button"
-            disabled={markingAll || allMarkedPresent}
+            disabled={markingAll !== null || allMarkedAbsent}
+            onClick={handleMarkAllAbsent}
+            className={`inline-flex items-center gap-1.5 text-xs font-medium px-3.5 py-2 rounded-xl border transition-all touch-manipulation active:scale-[0.96] cursor-pointer disabled:cursor-not-allowed disabled:active:scale-100 ${
+              allMarkedAbsent
+                ? 'bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-800 text-red-700 dark:text-red-300'
+                : 'bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:border-red-500 hover:text-red-600 dark:hover:text-red-400'
+            }`}
+          >
+            {markingAll === 'absent' ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <X className="h-3.5 w-3.5" />
+            )}
+            {allMarkedAbsent ? 'All marked absent' : 'Mark all absent'}
+          </button>
+
+          <button
+            type="button"
+            disabled={markingAll !== null || allMarkedPresent}
             onClick={handleMarkAllPresent}
             className={`inline-flex items-center gap-1.5 text-xs font-medium px-3.5 py-2 rounded-xl border transition-all touch-manipulation active:scale-[0.96] cursor-pointer disabled:cursor-not-allowed disabled:active:scale-100 ${
               allMarkedPresent
@@ -270,7 +320,7 @@ export function AttendanceTracker({
                 : 'bg-zinc-900 dark:bg-zinc-100 border-zinc-900 dark:border-zinc-100 text-white dark:text-zinc-900 hover:opacity-90'
             }`}
           >
-            {markingAll ? (
+            {markingAll === 'present' ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
             ) : (
               <CheckCheck className="h-3.5 w-3.5" />
@@ -315,7 +365,7 @@ export function AttendanceTracker({
         <div className="space-y-3">
           {localLectures.map((lec) => {
             const isBusy = busyId === lec.id
-            const markDisabled = isFutureDate || markingAll
+            const markDisabled = isFutureDate || markingAll !== null
             const accentClass = lec.isCancelled
               ? 'border-l-amber-500/70'
               : lec.myStatus === 'present'

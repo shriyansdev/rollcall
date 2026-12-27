@@ -132,8 +132,12 @@ export async function setDayCancelled(
   return { success: true }
 }
 
-export async function markAllPresent(classId: string, lectureIds: string[]) {
-  if (lectureIds.length === 0) return { success: true }
+async function markAllStatus(
+  classId: string,
+  lectureIds: string[],
+  status: 'present' | 'absent'
+) {
+  if (lectureIds.length === 0) return { success: true, count: 0 }
 
   const supabase = await createClient()
   const {
@@ -185,7 +189,7 @@ export async function markAllPresent(classId: string, lectureIds: string[]) {
   const rows = allowedIds.map((lectureId) => ({
     lecture_id: lectureId,
     user_id: user.id,
-    status: 'present' as const,
+    status,
     updated_at: now,
   }))
 
@@ -200,4 +204,12 @@ export async function markAllPresent(classId: string, lectureIds: string[]) {
   revalidatePath(`/classes/${classId}/leaderboard`)
   revalidatePath('/dashboard')
   return { success: true, count: allowedIds.length }
+}
+
+export async function markAllPresent(classId: string, lectureIds: string[]) {
+  return markAllStatus(classId, lectureIds, 'present')
+}
+
+export async function markAllAbsent(classId: string, lectureIds: string[]) {
+  return markAllStatus(classId, lectureIds, 'absent')
 }
