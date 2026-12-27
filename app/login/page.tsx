@@ -61,7 +61,7 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="relative min-h-screen bg-zinc-50 dark:bg-zinc-950 flex items-center justify-center p-4 transition-colors">
+    <main className="relative  min-h-screen flex items-center justify-center p-4 transition-colors">
       <div className="absolute top-4 right-4">
         <ThemeToggle />
       </div>

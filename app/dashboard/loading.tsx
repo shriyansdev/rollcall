@@ -1,6 +1,6 @@
 export default function DashboardLoading() {
   return (
-    <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950">
+    <div className=" min-h-screen">
       <div className="h-14 bg-white dark:bg-zinc-900 border-b border-zinc-200 dark:border-zinc-800" />
       <main className="max-w-5xl mx-auto px-4 py-8 space-y-6 animate-pulse">
         <div className="space-y-2">
