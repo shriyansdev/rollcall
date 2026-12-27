@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Eye, EyeOff, Loader2 } from 'lucide-react'
+import { toast } from 'sonner'
 import { toggleLeaderboardOptIn } from '@/app/classes/[id]/actions'
 
 export function LeaderboardToggle({
@@ -22,10 +23,13 @@ export function LeaderboardToggle({
     const res = await toggleLeaderboardOptIn(classId, next)
     setSaving(false)
     if (res?.error) {
-      alert(res.error)
+      toast.error(res.error)
       return
     }
     setOptIn(next)
+    toast.success(
+      next ? 'You are now visible on the leaderboard' : 'Hidden from leaderboard'
+    )
     router.refresh()
   }
 

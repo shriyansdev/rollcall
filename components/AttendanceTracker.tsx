@@ -1,9 +1,10 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import {
   Check,
+  CheckCheck,
   X,
   Ban,
   RotateCcw,
@@ -13,8 +14,10 @@ import {
   MapPin,
   Loader2,
 } from 'lucide-react'
+import { toast } from 'sonner'
 import {
   markAttendance,
+  markAllPresent,
   toggleLectureCancelled,
   setDayCancelled,
 } from '@/app/classes/[id]/attendance/actions'
@@ -79,16 +82,26 @@ export function AttendanceTracker({
   lectures: LectureItem[]
 }) {
   const router = useRouter()
+  const [localLectures, setLocalLectures] = useState<LectureItem[]>(lectures)
   const [busyId, setBusyId] = useState<string | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const [markingAll, setMarkingAll] = useState(false)
+
+  // Keep optimistic state in sync when server data refreshes or date changes
+  useEffect(() => {
+    setLocalLectures(lectures)
+  }, [lectures])
 
   const todayIST = getTodayIST()
   const isFutureDate = selectedDate > todayIST
   const isToday = selectedDate === todayIST
   const lockFuture = mode === 'mark'
 
+  const activeLectures = localLectures.filter((l) => !l.isCancelled)
+  const allMarkedPresent =
+    activeLectures.length > 0 &&
+    activeLectures.every((l) => l.myStatus === 'present')
   const allCancelled =
-    lectures.length > 0 && lectures.every((l) => l.isCancelled)
+    localLectures.length > 0 && localLectures.every((l) => l.isCancelled)
 
   function goToDate(dateStr: string) {
     if (lockFuture && dateStr > todayIST) return
@@ -105,24 +118,63 @@ export function AttendanceTracker({
     target: 'present' | 'absent'
   ) {
     if (isFutureDate) {
-      setError('You cannot mark attendance for future dates.')
+      toast.error('You cannot mark attendance for future dates.')
       return
     }
-    setBusyId(lectureId)
-    setError(null)
     const next = current === target ? null : target
+    const snapshot = localLectures
+
+    // Optimistic update (instant UI feedback)
+    setLocalLectures((prev) =>
+      prev.map((l) => (l.id === lectureId ? { ...l, myStatus: next } : l))
+    )
+
     const res = await markAttendance(classId, lectureId, next)
-    setBusyId(null)
     if (res?.error) {
-      setError(res.error)
+      setLocalLectures(snapshot)
+      toast.error(res.error)
       return
     }
     router.refresh()
   }
 
+  async function handleMarkAllPresent() {
+    if (isFutureDate || activeLectures.length === 0 || allMarkedPresent) return
+
+    const snapshot = localLectures
+    const targetIds = activeLectures.map((l) => l.id)
+
+    // Optimistic update
+    setMarkingAll(true)
+    setLocalLectures((prev) =>
+      prev.map((l) =>
+        !l.isCancelled ? { ...l, myStatus: 'present' } : l
+      )
+    )
+
+    const res = await markAllPresent(classId, targetIds)
+    setMarkingAll(false)
+
+    if (res?.error) {
+      setLocalLectures(snapshot)
+      toast.error(res.error)
+      return
+    }
+    toast.success(`Marked ${targetIds.length} lectures present`)
+    router.refresh()
+  }
+
   async function handleCancel(lectureId: string, currentlyCancelled: boolean) {
     setBusyId(lectureId)
-    setError(null)
+    const snapshot = localLectures
+
+    // Optimistic toggle
+    setLocalLectures((prev) =>
+      prev.map((l) =>
+        l.id === lectureId ? { ...l, isCancelled: !currentlyCancelled } : l
+      )
+    )
+
     const res = await toggleLectureCancelled(
       classId,
       lectureId,
@@ -130,21 +182,33 @@ export function AttendanceTracker({
     )
     setBusyId(null)
     if (res?.error) {
-      setError(res.error)
+      setLocalLectures(snapshot)
+      toast.error(res.error)
       return
     }
+    toast.success(currentlyCancelled ? 'Lecture restored' : 'Lecture cancelled')
     router.refresh()
   }
 
   async function handleToggleDay() {
     setBusyId('day')
-    setError(null)
+    const snapshot = localLectures
+
+    // Optimistic toggle
+    setLocalLectures((prev) =>
+      prev.map((l) => ({ ...l, isCancelled: !allCancelled }))
+    )
+
     const res = await setDayCancelled(classId, selectedDate, !allCancelled)
     setBusyId(null)
     if (res?.error) {
-      setError(res.error)
+      setLocalLectures(snapshot)
+      toast.error(res.error)
       return
     }
+    toast.success(
+      allCancelled ? 'Full day restored' : 'Day marked as holiday'
+    )
     router.refresh()
   }
 
@@ -188,12 +252,36 @@ export function AttendanceTracker({
       {/* Warning if someone manually opens a future ?date= URL in mark mode */}
       {lockFuture && isFutureDate && (
         <div className="text-xs text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 rounded-xl px-4 py-2.5">
-          Attendance can only be marked up to today&apos;s date ({formatDisplayDate(todayIST)}).
+          Attendance can only be marked up to today&apos;s date (
+          {formatDisplayDate(todayIST)}).
+        </div>
+      )}
+
+      {/* Mark all present (only in mark mode, non-future) */}
+      {mode === 'mark' && !isFutureDate && activeLectures.length > 0 && (
+        <div className="flex justify-end">
+          <button
+            type="button"
+            disabled={markingAll || allMarkedPresent}
+            onClick={handleMarkAllPresent}
+            className={`inline-flex items-center gap-1.5 text-xs font-medium px-3.5 py-2 rounded-xl border transition-all touch-manipulation active:scale-[0.96] cursor-pointer disabled:cursor-not-allowed disabled:active:scale-100 ${
+              allMarkedPresent
+                ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300'
+                : 'bg-zinc-900 dark:bg-zinc-100 border-zinc-900 dark:border-zinc-100 text-white dark:text-zinc-900 hover:opacity-90'
+            }`}
+          >
+            {markingAll ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <CheckCheck className="h-3.5 w-3.5" />
+            )}
+            {allMarkedPresent ? 'All marked present' : 'Mark all present'}
+          </button>
         </div>
       )}
 
       {/* CR-only Holiday Toggle (only in manage mode) */}
-      {mode === 'manage' && isRep && lectures.length > 0 && (
+      {mode === 'manage' && isRep && localLectures.length > 0 && (
         <div className="flex justify-end">
           <button
             type="button"
@@ -213,14 +301,8 @@ export function AttendanceTracker({
         </div>
       )}
 
-      {error && (
-        <div className="text-xs text-red-500 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 rounded-xl px-4 py-2.5">
-          {error}
-        </div>
-      )}
-
       {/* Lecture List */}
-      {lectures.length === 0 ? (
+      {localLectures.length === 0 ? (
         <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-10 text-center">
           <p className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
             No lectures scheduled for this date.
@@ -231,9 +313,9 @@ export function AttendanceTracker({
         </div>
       ) : (
         <div className="space-y-3">
-          {lectures.map((lec) => {
+          {localLectures.map((lec) => {
             const isBusy = busyId === lec.id
-            const markDisabled = isBusy || isFutureDate
+            const markDisabled = isFutureDate || markingAll
             return (
               <div
                 key={lec.id}
@@ -296,11 +378,7 @@ export function AttendanceTracker({
                             : 'border-zinc-200 dark:border-zinc-700 hover:border-emerald-500 hover:text-emerald-600 active:bg-emerald-50 dark:active:bg-emerald-950/40'
                         }`}
                       >
-                        {isBusy ? (
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                        ) : (
-                          <Check className="h-3.5 w-3.5" />
-                        )}
+                        <Check className="h-3.5 w-3.5" />
                         Present
                       </button>
 
@@ -333,7 +411,9 @@ export function AttendanceTracker({
                       }
                       className="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-500 hover:text-amber-600 hover:border-amber-500 active:scale-[0.94] active:bg-zinc-100 dark:active:bg-zinc-800 transition-all touch-manipulation cursor-pointer disabled:opacity-50"
                     >
-                      {lec.isCancelled ? (
+                      {isBusy ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : lec.isCancelled ? (
                         <RotateCcw className="h-3.5 w-3.5" />
                       ) : (
                         <Ban className="h-3.5 w-3.5" />

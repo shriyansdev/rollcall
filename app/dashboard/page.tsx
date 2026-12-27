@@ -15,6 +15,15 @@ import {
   type RawAttendanceEntry,
 } from '@/utils/attendance'
 
+function getTodayIST() {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date())
+}
+
 export default async function DashboardPage() {
   const supabase = await createClient()
 
@@ -60,14 +69,20 @@ export default async function DashboardPage() {
 
   const statsByClass = new Map<
     string,
-    { pct: number; present: number; total: number; lowSubjects: string[] }
+    {
+      pct: number
+      present: number
+      total: number
+      lowSubjects: string[]
+      unmarkedToday: number
+    }
   >()
 
   if (classIds.length > 0) {
     const [{ data: lectures }, { data: attendance }] = await Promise.all([
       supabase
         .from('lectures')
-        .select('id, class_id, batch, subjects ( name, short_name )')
+        .select('id, class_id, batch, lecture_date, subjects ( name, short_name )')
         .in('class_id', classIds)
         .eq('is_cancelled', false),
       supabase
@@ -75,6 +90,10 @@ export default async function DashboardPage() {
         .select('lecture_id, status')
         .eq('user_id', user.id),
     ])
+
+    const todayIST = getTodayIST()
+    const markedSet = new Set((attendance || []).map((a) => a.lecture_id))
+    const unmarkedTodayByClass = new Map<string, number>()
 
     const batchByClass = new Map<string, string | null>()
     for (const m of memberships || []) {
@@ -95,6 +114,14 @@ export default async function DashboardPage() {
       ) {
         continue
       }
+
+      if (l.lecture_date === todayIST && !markedSet.has(l.id)) {
+        unmarkedTodayByClass.set(
+          l.class_id,
+          (unmarkedTodayByClass.get(l.class_id) || 0) + 1
+        )
+      }
+
       const sub = Array.isArray(l.subjects) ? l.subjects[0] : l.subjects
       if (sub) {
         lectureInfo.set(l.id, {
@@ -116,7 +143,8 @@ export default async function DashboardPage() {
       entriesByClass.set(info.classId, list)
     }
 
-    for (const [cid, list] of entriesByClass.entries()) {
+    for (const cid of classIds) {
+      const list = entriesByClass.get(cid) || []
       const res = calculateGroupedAttendance(list)
       const lowSubjects = res.subjects
         .filter((s) => s.pct < 75)
@@ -127,6 +155,7 @@ export default async function DashboardPage() {
         present: res.totalPresent,
         total: res.overallTotal,
         lowSubjects,
+        unmarkedToday: unmarkedTodayByClass.get(cid) || 0,
       })
     }
   }
@@ -257,6 +286,12 @@ export default async function DashboardPage() {
                       ) : (
                         <span className="text-xs text-zinc-400">
                           No attendance yet
+                        </span>
+                      )}
+
+                      {stat && stat.unmarkedToday > 0 && (
+                        <span className="text-[11px] font-medium text-amber-600 dark:text-amber-400">
+                          {stat.unmarkedToday} unmarked today
                         </span>
                       )}
 

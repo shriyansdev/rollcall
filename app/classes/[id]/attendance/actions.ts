@@ -131,3 +131,73 @@ export async function setDayCancelled(
   revalidatePath('/dashboard')
   return { success: true }
 }
+
+export async function markAllPresent(classId: string, lectureIds: string[]) {
+  if (lectureIds.length === 0) return { success: true }
+
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+
+  if (!user) return { error: 'Not authenticated' }
+
+  // Enforce batch selection if this class uses batches
+  const [{ data: member }, { count: batchSlotCount }] = await Promise.all([
+    supabase
+      .from('class_members')
+      .select('batch')
+      .eq('class_id', classId)
+      .eq('user_id', user.id)
+      .single(),
+    supabase
+      .from('timetable_slots')
+      .select('id', { count: 'exact', head: true })
+      .eq('class_id', classId)
+      .not('batch', 'is', null),
+  ])
+
+  if ((batchSlotCount || 0) > 0 && !member?.batch) {
+    return { error: 'Please select your lab batch before marking attendance.' }
+  }
+
+  // Only allow valid, non-cancelled lectures up to today (IST)
+  const todayIST = getTodayIST()
+  const { data: validLectures, error: lecErr } = await supabase
+    .from('lectures')
+    .select('id, lecture_date, is_cancelled')
+    .eq('class_id', classId)
+    .in('id', lectureIds)
+
+  if (lecErr || !validLectures) {
+    return { error: 'Could not verify lectures.' }
+  }
+
+  const allowedIds = validLectures
+    .filter((l) => !l.is_cancelled && l.lecture_date <= todayIST)
+    .map((l) => l.id)
+
+  if (allowedIds.length === 0) {
+    return { error: 'No markable lectures found for this date.' }
+  }
+
+  const now = new Date().toISOString()
+  const rows = allowedIds.map((lectureId) => ({
+    lecture_id: lectureId,
+    user_id: user.id,
+    status: 'present' as const,
+    updated_at: now,
+  }))
+
+  const { error } = await supabase
+    .from('attendance')
+    .upsert(rows, { onConflict: 'lecture_id,user_id' })
+
+  if (error) return { error: error.message }
+
+  revalidatePath(`/classes/${classId}/attendance`)
+  revalidatePath(`/classes/${classId}/summary`)
+  revalidatePath(`/classes/${classId}/leaderboard`)
+  revalidatePath('/dashboard')
+  return { success: true, count: allowedIds.length }
+}
