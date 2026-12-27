@@ -168,7 +168,7 @@ export function TimetableManager({
                     type="button"
                     onClick={() => deleteSubject(classId, sub.id)}
                     title="Delete subject"
-                    className="text-zinc-400 hover:text-red-500 transition cursor-pointer"
+                    className="p-1 rounded-md text-zinc-400 hover:text-red-500 active:scale-[0.9] active:bg-red-50 dark:active:bg-red-950/40 transition-all touch-manipulation cursor-pointer"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -207,7 +207,7 @@ export function TimetableManager({
               <button
                 type="submit"
                 disabled={subLoading}
-                className="inline-flex items-center gap-1 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 px-3 py-2 text-xs font-medium hover:bg-zinc-800 dark:hover:bg-zinc-200 disabled:opacity-60 cursor-pointer"
+                className="inline-flex items-center gap-1 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 px-3 py-2 text-xs font-medium hover:bg-zinc-800 dark:hover:bg-zinc-200 active:scale-[0.96] active:opacity-90 transition-all touch-manipulation disabled:opacity-60 cursor-pointer"
               >
                 {subLoading ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -268,7 +268,7 @@ export function TimetableManager({
             <button
               type="submit"
               disabled={slotLoading}
-              className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 px-3 py-2 text-xs font-medium hover:bg-zinc-800 dark:hover:bg-zinc-200 disabled:opacity-60 cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 px-3 py-2 text-xs font-medium hover:bg-zinc-800 dark:hover:bg-zinc-200 active:scale-[0.96] active:opacity-90 transition-all touch-manipulation disabled:opacity-60 cursor-pointer"
             >
               {slotLoading ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -381,7 +381,7 @@ export function TimetableManager({
                               <button
                                 type="button"
                                 onClick={() => setEditingId(null)}
-                                className="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
+                                className="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 active:scale-[0.95] active:bg-zinc-200 dark:active:bg-zinc-700 transition-all touch-manipulation cursor-pointer"
                               >
                                 <X className="h-3.5 w-3.5" /> Cancel
                               </button>
@@ -389,7 +389,7 @@ export function TimetableManager({
                                 type="button"
                                 disabled={savingEdit}
                                 onClick={() => saveEdit(slot.id)}
-                                className="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:opacity-90 disabled:opacity-50 cursor-pointer"
+                                className="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:opacity-90 active:scale-[0.95] active:opacity-80 transition-all touch-manipulation disabled:opacity-50 cursor-pointer"
                               >
                                 {savingEdit ? (
                                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -441,7 +441,7 @@ export function TimetableManager({
                                   type="button"
                                   onClick={() => startEdit(slot)}
                                   title="Edit slot"
-                                  className="p-1 text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition cursor-pointer"
+                                  className="p-1.5 rounded-md text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 active:scale-[0.9] active:bg-zinc-200 dark:active:bg-zinc-700 transition-all touch-manipulation cursor-pointer"
                                 >
                                   <Pencil className="h-3.5 w-3.5" />
                                 </button>
@@ -449,7 +449,7 @@ export function TimetableManager({
                                   type="button"
                                   onClick={() => deleteTimetableSlot(classId, slot.id)}
                                   title="Delete slot"
-                                  className="p-1 text-zinc-400 hover:text-red-500 transition cursor-pointer"
+                                  className="p-1.5 rounded-md text-zinc-400 hover:text-red-500 active:scale-[0.9] active:bg-red-50 dark:active:bg-red-950/40 transition-all touch-manipulation cursor-pointer"
                                 >
                                   <Trash2 className="h-3.5 w-3.5" />
                                 </button>

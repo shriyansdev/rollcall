@@ -82,7 +82,7 @@ export default async function ClassDetailPage({
         <div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between">
           <Link
             href="/dashboard"
-            className="inline-flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white transition"
+            className="inline-flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white active:scale-[0.97] active:opacity-75 transition-all touch-manipulation"
           >
             <ArrowLeft className="h-4 w-4" />
             Back to dashboard
@@ -124,26 +124,26 @@ export default async function ClassDetailPage({
             />
             <Link
               href={`/classes/${classId}/attendance`}
-              className="inline-flex items-center gap-1.5 text-xs font-medium bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 px-3.5 py-2 rounded-xl hover:bg-zinc-800 dark:hover:bg-zinc-200 transition"
+              className="inline-flex items-center gap-1.5 text-xs font-medium bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 px-3.5 py-2 rounded-xl hover:bg-zinc-800 dark:hover:bg-zinc-200 active:scale-[0.97] active:opacity-90 transition-all touch-manipulation"
             >
               Mark attendance
             </Link>
             <Link
               href={`/classes/${classId}/summary`}
-              className="inline-flex items-center gap-1.5 text-xs font-medium border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3.5 py-2 rounded-xl hover:bg-zinc-50 dark:hover:bg-zinc-800 transition"
+              className="inline-flex items-center gap-1.5 text-xs font-medium border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3.5 py-2 rounded-xl hover:bg-zinc-50 dark:hover:bg-zinc-800 active:scale-[0.97] active:bg-zinc-100 dark:active:bg-zinc-800 transition-all touch-manipulation"
             >
               Summary
             </Link>
             <Link
               href={`/classes/${classId}/leaderboard`}
-              className="inline-flex items-center gap-1.5 text-xs font-medium border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3.5 py-2 rounded-xl hover:bg-zinc-50 dark:hover:bg-zinc-800 transition"
+              className="inline-flex items-center gap-1.5 text-xs font-medium border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3.5 py-2 rounded-xl hover:bg-zinc-50 dark:hover:bg-zinc-800 active:scale-[0.97] active:bg-zinc-100 dark:active:bg-zinc-800 transition-all touch-manipulation"
             >
               Leaderboard
             </Link>
             {isRep && (
               <Link
                 href={`/classes/${classId}/manage`}
-                className="inline-flex items-center gap-1.5 text-xs font-medium border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3.5 py-2 rounded-xl hover:bg-zinc-50 dark:hover:bg-zinc-800 transition"
+                className="inline-flex items-center gap-1.5 text-xs font-medium border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3.5 py-2 rounded-xl hover:bg-zinc-50 dark:hover:bg-zinc-800 active:scale-[0.97] active:bg-zinc-100 dark:active:bg-zinc-800 transition-all touch-manipulation"
               >
                 <Shield className="h-3.5 w-3.5" />
                 CR Panel

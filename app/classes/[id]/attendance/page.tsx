@@ -165,7 +165,7 @@ export default async function AttendancePage({
         <div className="max-w-4xl mx-auto px-4 h-14 flex items-center justify-between">
           <Link
             href={`/classes/${classId}`}
-            className="inline-flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white transition"
+            className="inline-flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white active:scale-[0.97] active:opacity-75 transition-all touch-manipulation"
           >
             <ArrowLeft className="h-4 w-4" />
             Back to {cls.name}

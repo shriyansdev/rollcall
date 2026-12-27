@@ -136,7 +136,7 @@ export function AttendanceTracker({
         <button
           type="button"
           onClick={() => goToDate(shiftDate(selectedDate, -1))}
-          className="inline-flex items-center gap-1 text-xs font-medium px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition cursor-pointer"
+          className="inline-flex items-center gap-1 text-xs font-medium px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 active:scale-[0.95] active:bg-zinc-100 dark:active:bg-zinc-800 transition-all touch-manipulation cursor-pointer"
         >
           <ChevronLeft className="h-3.5 w-3.5" />
           Prev
@@ -150,14 +150,14 @@ export function AttendanceTracker({
             type="date"
             value={selectedDate}
             onChange={(e) => e.target.value && goToDate(e.target.value)}
-            className="text-xs rounded-lg border border-zinc-200 dark:border-zinc-700 bg-transparent px-2 py-1 outline-none cursor-pointer"
+            className="text-xs rounded-lg border border-zinc-200 dark:border-zinc-700 bg-transparent px-2 py-1 outline-none touch-manipulation cursor-pointer"
           />
         </div>
 
         <button
           type="button"
           onClick={() => goToDate(shiftDate(selectedDate, 1))}
-          className="inline-flex items-center gap-1 text-xs font-medium px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition cursor-pointer"
+          className="inline-flex items-center gap-1 text-xs font-medium px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 active:scale-[0.95] active:bg-zinc-100 dark:active:bg-zinc-800 transition-all touch-manipulation cursor-pointer"
         >
           Next
           <ChevronRight className="h-3.5 w-3.5" />
@@ -171,7 +171,7 @@ export function AttendanceTracker({
             type="button"
             disabled={busyId === 'day'}
             onClick={handleToggleDay}
-            className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300 hover:border-amber-500 hover:text-amber-600 transition cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300 hover:border-amber-500 hover:text-amber-600 active:scale-[0.96] active:bg-zinc-100 dark:active:bg-zinc-800 transition-all touch-manipulation cursor-pointer disabled:opacity-50"
           >
             {busyId === 'day' ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -261,10 +261,10 @@ export function AttendanceTracker({
                         onClick={() =>
                           handleMark(lec.id, lec.myStatus, 'present')
                         }
-                        className={`inline-flex items-center gap-1.5 text-xs font-medium px-3.5 py-2 rounded-lg border transition cursor-pointer disabled:opacity-50 ${
+                        className={`inline-flex items-center gap-1.5 text-xs font-medium px-3.5 py-2 rounded-lg border transition-all touch-manipulation active:scale-[0.95] cursor-pointer disabled:opacity-50 ${
                           lec.myStatus === 'present'
-                            ? 'bg-emerald-600 border-emerald-600 text-white'
-                            : 'border-zinc-200 dark:border-zinc-700 hover:border-emerald-500 hover:text-emerald-600'
+                            ? 'bg-emerald-600 border-emerald-600 text-white active:bg-emerald-700'
+                            : 'border-zinc-200 dark:border-zinc-700 hover:border-emerald-500 hover:text-emerald-600 active:bg-emerald-50 dark:active:bg-emerald-950/40'
                         }`}
                       >
                         {isBusy ? (
@@ -281,10 +281,10 @@ export function AttendanceTracker({
                         onClick={() =>
                           handleMark(lec.id, lec.myStatus, 'absent')
                         }
-                        className={`inline-flex items-center gap-1.5 text-xs font-medium px-3.5 py-2 rounded-lg border transition cursor-pointer disabled:opacity-50 ${
+                        className={`inline-flex items-center gap-1.5 text-xs font-medium px-3.5 py-2 rounded-lg border transition-all touch-manipulation active:scale-[0.95] cursor-pointer disabled:opacity-50 ${
                           lec.myStatus === 'absent'
-                            ? 'bg-red-600 border-red-600 text-white'
-                            : 'border-zinc-200 dark:border-zinc-700 hover:border-red-500 hover:text-red-500'
+                            ? 'bg-red-600 border-red-600 text-white active:bg-red-700'
+                            : 'border-zinc-200 dark:border-zinc-700 hover:border-red-500 hover:text-red-500 active:bg-red-50 dark:active:bg-red-950/40'
                         }`}
                       >
                         <X className="h-3.5 w-3.5" />
@@ -302,7 +302,7 @@ export function AttendanceTracker({
                       title={
                         lec.isCancelled ? 'Restore lecture' : 'Cancel lecture'
                       }
-                      className="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-500 hover:text-amber-600 hover:border-amber-500 transition cursor-pointer disabled:opacity-50"
+                      className="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-500 hover:text-amber-600 hover:border-amber-500 active:scale-[0.94] active:bg-zinc-100 dark:active:bg-zinc-800 transition-all touch-manipulation cursor-pointer disabled:opacity-50"
                     >
                       {lec.isCancelled ? (
                         <RotateCcw className="h-3.5 w-3.5" />

@@ -117,7 +117,7 @@ export default async function AttendanceSummaryPage({
         <div className="max-w-4xl mx-auto px-4 h-14 flex items-center justify-between">
           <Link
             href={`/classes/${classId}`}
-            className="inline-flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white transition"
+            className="inline-flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white active:scale-[0.97] active:opacity-75 transition-all touch-manipulation"
           >
             <ArrowLeft className="h-4 w-4" />
             Back to {cls.name}
@@ -139,7 +139,7 @@ export default async function AttendanceSummaryPage({
           </div>
           <Link
             href={`/classes/${classId}/attendance`}
-            className="text-xs font-medium bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 px-3.5 py-2 rounded-xl hover:bg-zinc-800 dark:hover:bg-zinc-200 transition"
+            className="text-xs font-medium bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 px-3.5 py-2 rounded-xl hover:bg-zinc-800 dark:hover:bg-zinc-200 active:scale-[0.97] active:opacity-90 transition-all touch-manipulation"
           >
             Mark attendance
           </Link>
