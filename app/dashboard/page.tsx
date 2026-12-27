@@ -22,9 +22,11 @@ export default async function DashboardPage() {
 
   const { data: profile } = await supabase
     .from('profiles')
-    .select('full_name')
+    .select('full_name, is_admin')
     .eq('id', user.id)
     .single()
+
+  const isAdmin = Boolean(profile?.is_admin)
 
   // Fetch classes this user belongs to
   const { data: memberships } = await supabase
@@ -164,7 +166,9 @@ export default async function DashboardPage() {
           <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1">
             {hasClasses
               ? 'Click a class card to manage subjects, mark attendance, or view your summary.'
-              : `Signed in as ${user.email}. Join a class or create one to get started.`}
+              : isAdmin
+                ? `Signed in as ${user.email}. Join a class or create one to get started.`
+                : `Signed in as ${user.email}. Enter your class invite code to get started.`}
           </p>
         </div>
 
@@ -266,7 +270,7 @@ export default async function DashboardPage() {
             })}
           </div>
         ) : (
-          <ClassOnboarding />
+          <ClassOnboarding isAdmin={isAdmin} />
         )}
 
         <div className="mt-6 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 flex items-center gap-3">
@@ -274,7 +278,9 @@ export default async function DashboardPage() {
           <p className="text-sm text-zinc-600 dark:text-zinc-300">
             {hasClasses
               ? 'Your attendance stats update automatically whenever you mark a lecture.'
-              : 'Create or join your first class above to start tracking attendance.'}
+              : isAdmin
+                ? 'Create or join your first class above to start tracking attendance.'
+                : 'Join a class using the invite code from your CR to start tracking attendance.'}
           </p>
         </div>
       </main>
