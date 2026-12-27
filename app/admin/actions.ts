@@ -37,16 +37,41 @@ export async function adminCreateClass(formData: FormData) {
   const { error: authError, supabase } = await requireAdmin()
   if (authError || !supabase) return { error: authError || 'Unauthorized' }
 
+  const collegeName = String(formData.get('collegeName') || '').trim()
   const name = String(formData.get('className') || '').trim()
   const department = String(formData.get('department') || '').trim()
   const semester = Number(formData.get('semester') || 1)
   const academicYear = String(formData.get('academicYear') || '2026-27').trim()
 
+  if (!collegeName) return { error: 'College name is required.' }
   if (!name) return { error: 'Class name is required.' }
+
+  // Find existing college (case-insensitive) or create a new one
+  const { data: existingCollege } = await supabase
+    .from('colleges')
+    .select('id')
+    .ilike('name', collegeName)
+    .maybeSingle()
+
+  let collegeId = existingCollege?.id
+
+  if (!collegeId) {
+    const { data: newCollege, error: collegeError } = await supabase
+      .from('colleges')
+      .insert({ name: collegeName })
+      .select('id')
+      .single()
+
+    if (collegeError || !newCollege) {
+      return { error: collegeError?.message || 'Could not create college.' }
+    }
+    collegeId = newCollege.id
+  }
 
   const inviteCode = generateInviteCode()
 
   const { error } = await supabase.from('classes').insert({
+    college_id: collegeId,
     name,
     department: department || null,
     semester,

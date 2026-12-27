@@ -92,8 +92,15 @@ export function AdminPanel({ classes }: { classes: AdminClass[] }) {
 
         <form
           action={handleCreate}
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"
         >
+          <input
+            name="collegeName"
+            type="text"
+            required
+            placeholder="College (e.g. VESIT, Mumbai)"
+            className="rounded-lg border border-zinc-200 dark:border-zinc-700 bg-transparent px-3 py-2 text-sm outline-none focus:border-zinc-900 dark:focus:border-zinc-400"
+          />
           <input
             name="className"
             type="text"
@@ -124,7 +131,7 @@ export function AdminPanel({ classes }: { classes: AdminClass[] }) {
             className="rounded-lg border border-zinc-200 dark:border-zinc-700 bg-transparent px-3 py-2 text-sm outline-none focus:border-zinc-900 dark:focus:border-zinc-400"
           />
 
-          <div className="sm:col-span-2 lg:col-span-4 flex flex-wrap items-center gap-3 pt-1">
+          <div className="sm:col-span-2 lg:col-span-5 flex flex-wrap items-center gap-3 pt-1">
             <button
               type="submit"
               disabled={creating}
