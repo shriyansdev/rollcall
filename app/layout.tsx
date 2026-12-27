@@ -42,7 +42,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="min-h-full flex flex-col bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 antialiased">
+      <body className="min-h-full flex flex-col bg-zinc-50 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-zinc-200/50 via-zinc-50 to-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:from-zinc-900 dark:via-zinc-950 dark:to-zinc-950 dark:text-zinc-100 antialiased">
         {children}
         <Toaster position="bottom-center" richColors />
       </body>

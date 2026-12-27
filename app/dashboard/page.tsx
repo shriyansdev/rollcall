@@ -10,6 +10,7 @@ import {
 } from 'lucide-react'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { ClassOnboarding } from '@/components/ClassOnboarding'
+import { ProgressRing } from '@/components/ProgressRing'
 import {
   calculateGroupedAttendance,
   type RawAttendanceEntry,
@@ -171,10 +172,29 @@ export default async function DashboardPage() {
 
   return (
     <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100">
-      <header className="bg-white dark:bg-zinc-900 border-b border-zinc-200 dark:border-zinc-800">
+      <header className="sticky top-0 z-30 bg-white/80 dark:bg-zinc-900/80 backdrop-blur-md border-b border-zinc-200/80 dark:border-zinc-800/80">
         <div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="h-2.5 w-2.5 rounded-full bg-zinc-900 dark:bg-zinc-100" />
+            <svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 32 32"
+  fill="none"
+  className="h-6 w-6 shrink-0"
+>
+  <rect
+    width="32"
+    height="32"
+    rx="8"
+    className="fill-zinc-900 dark:fill-zinc-100"
+  />
+  <path
+    d="M9.5 16.5L13.8 20.8L22.5 11.2"
+    strokeWidth="3"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className="stroke-white dark:stroke-zinc-900"
+  />
+</svg>
             <span className="font-semibold tracking-tight">RollCall</span>
           </div>
 
@@ -258,34 +278,18 @@ export default async function DashboardPage() {
                     </div>
                   </div>
 
-                  <div className="mt-4 flex items-start justify-between gap-3">
-                    {m.batch ? (
-                      <p className="text-xs text-zinc-500 dark:text-zinc-400 pt-1">
-                        Lab batch:{' '}
-                        <span className="text-zinc-900 dark:text-zinc-100 font-medium">
-                          {m.batch}
-                        </span>
-                      </p>
-                    ) : (
-                      <span className="text-xs text-zinc-400 pt-1">
-                        No batch selected
-                      </span>
-                    )}
-
-                    <div className="flex flex-col items-end gap-1">
-                      {pct !== null ? (
-                        <span
-                          className={`text-xs font-semibold px-2.5 py-1 rounded-md ${
-                            pct >= 75
-                              ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300'
-                              : 'bg-red-50 dark:bg-red-950/50 text-red-700 dark:text-red-300'
-                          }`}
-                        >
-                          {pct}%
-                        </span>
+                  <div className="mt-4 flex items-center justify-between gap-3">
+                    <div className="flex flex-col gap-1">
+                      {m.batch ? (
+                        <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                          Lab batch:{' '}
+                          <span className="text-zinc-900 dark:text-zinc-100 font-medium">
+                            {m.batch}
+                          </span>
+                        </p>
                       ) : (
                         <span className="text-xs text-zinc-400">
-                          No attendance yet
+                          No batch selected
                         </span>
                       )}
 
@@ -306,6 +310,18 @@ export default async function DashboardPage() {
                         </span>
                       )}
                     </div>
+
+                    {pct !== null ? (
+                      <ProgressRing
+                        percentage={pct}
+                        size={56}
+                        strokeWidth={5}
+                      />
+                    ) : (
+                      <span className="text-xs text-zinc-400">
+                        No attendance yet
+                      </span>
+                    )}
                   </div>
 
                   {m.role === 'rep' && (

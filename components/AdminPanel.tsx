@@ -24,6 +24,7 @@ export type AdminMember = {
 export type AdminClass = {
   id: string
   name: string
+  collegeName?: string | null
   department: string | null
   semester: number
   academicYear: string
@@ -98,7 +99,7 @@ export function AdminPanel({ classes }: { classes: AdminClass[] }) {
             name="collegeName"
             type="text"
             required
-            placeholder="College (e.g. VESIT, Mumbai)"
+            placeholder="College (e.g. VESIT)"
             className="rounded-lg border border-zinc-200 dark:border-zinc-700 bg-transparent px-3 py-2 text-sm outline-none focus:border-zinc-900 dark:focus:border-zinc-400"
           />
           <input
@@ -190,6 +191,7 @@ export function AdminPanel({ classes }: { classes: AdminClass[] }) {
                       {cls.name}
                     </h3>
                     <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+                      {cls.collegeName ? `${cls.collegeName} · ` : ''}
                       {cls.department ? `${cls.department} · ` : ''}Semester{' '}
                       {cls.semester} · {cls.academicYear}
                     </p>
@@ -247,7 +249,7 @@ export function AdminPanel({ classes }: { classes: AdminClass[] }) {
                                   {m.fullName}
                                 </p>
                                 <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                                  {m.batch ? `Batch ${m.batch}` : 'No batch'}
+                                  {m.batch ? m.batch : 'No batch'}
                                 </p>
                               </div>
 

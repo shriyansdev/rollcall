@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/utils/supabase/server'
 import { ArrowLeft, CheckCircle2, AlertTriangle } from 'lucide-react'
 import { ThemeToggle } from '@/components/ThemeToggle'
+import { ProgressRing } from '@/components/ProgressRing'
 import { calculateGroupedAttendance } from '@/utils/attendance'
 
 const TARGET = 75
@@ -113,7 +114,7 @@ export default async function AttendanceSummaryPage({
 
   return (
     <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100">
-      <header className="bg-white dark:bg-zinc-900 border-b border-zinc-200 dark:border-zinc-800">
+      <header className="sticky top-0 z-30 bg-white/80 dark:bg-zinc-900/80 backdrop-blur-md border-b border-zinc-200/80 dark:border-zinc-800/80">
         <div className="max-w-4xl mx-auto px-4 h-14 flex items-center justify-between">
           <Link
             href={`/classes/${classId}`}
@@ -145,45 +146,44 @@ export default async function AttendanceSummaryPage({
           </Link>
         </div>
 
-        {/* Overall Card */}
-        <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6">
-          <div className="flex flex-wrap items-end justify-between gap-4">
+        {/* Overall Card with Circular Progress Ring */}
+        <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 flex flex-wrap items-center justify-between gap-6">
+          <div className="flex items-center gap-5">
+            <ProgressRing
+              percentage={overallTotal > 0 ? overallPct : 0}
+              size={104}
+              strokeWidth={9}
+              showLabel={overallTotal > 0}
+            />
             <div>
               <span className="text-xs uppercase tracking-wide text-zinc-500">
-                Overall attendance (subject average)
+                Overall attendance
               </span>
-              <div className="text-4xl font-semibold tracking-tight mt-1">
+              <div className="text-2xl font-semibold tracking-tight mt-0.5">
                 {overallTotal > 0 ? `${overallPct}%` : '—'}
               </div>
               <p className="text-xs text-zinc-500 mt-1">
                 {totalPresent} present · {totalAbsent} absent · {overallTotal} total lectures across {subjectStats.length} groups
               </p>
             </div>
-            {overallTotal > 0 && (
-              <div
-                className={`inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg ${
-                  overallOk
-                    ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300'
-                    : 'bg-red-50 dark:bg-red-950/50 text-red-700 dark:text-red-300'
-                }`}
-              >
-                {overallOk ? (
-                  <CheckCircle2 className="h-3.5 w-3.5" />
-                ) : (
-                  <AlertTriangle className="h-3.5 w-3.5" />
-                )}
-                {overallOk ? `Above ${TARGET}% target` : `Below ${TARGET}% target`}
-              </div>
-            )}
           </div>
-          <div className="w-full h-2.5 bg-zinc-100 dark:bg-zinc-800 rounded-full overflow-hidden mt-4">
+
+          {overallTotal > 0 && (
             <div
-              className={`h-full rounded-full transition-all ${
-                overallOk ? 'bg-emerald-500' : 'bg-red-500'
+              className={`inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg ${
+                overallOk
+                  ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300'
+                  : 'bg-red-50 dark:bg-red-950/50 text-red-700 dark:text-red-300'
               }`}
-              style={{ width: `${Math.min(100, overallPct)}%` }}
-            />
-          </div>
+            >
+              {overallOk ? (
+                <CheckCircle2 className="h-3.5 w-3.5" />
+              ) : (
+                <AlertTriangle className="h-3.5 w-3.5" />
+              )}
+              {overallOk ? `Above ${TARGET}% target` : `Below ${TARGET}% target`}
+            </div>
+          )}
         </div>
 
         {/* Subject-wise Breakdown */}
@@ -200,10 +200,17 @@ export default async function AttendanceSummaryPage({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {subjectStats.map((sub) => {
               const info = getBunkInfo(sub.present, sub.total)
+              const accentClass =
+                sub.pct >= TARGET
+                  ? 'border-l-emerald-500'
+                  : sub.pct >= 70
+                  ? 'border-l-amber-500'
+                  : 'border-l-red-500'
+
               return (
                 <div
                   key={sub.key}
-                  className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5"
+                  className={`bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 border-l-4 ${accentClass} rounded-2xl p-5`}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <h2 className="text-base font-semibold">{sub.name}</h2>

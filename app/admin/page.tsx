@@ -28,7 +28,9 @@ export default async function AdminPage() {
     await Promise.all([
       supabase
         .from('classes')
-        .select('id, name, department, semester, academic_year, invite_code')
+        .select(
+          'id, name, college_name, department, semester, academic_year, invite_code'
+        )
         .order('created_at', { ascending: false }),
       supabase.from('class_members').select('class_id, user_id, role, batch'),
       supabase.from('profiles').select('id, full_name'),
@@ -42,6 +44,7 @@ export default async function AdminPage() {
   const adminClasses: AdminClass[] = (classes || []).map((cls) => ({
     id: cls.id,
     name: cls.name,
+    collegeName: cls.college_name,
     department: cls.department,
     semester: cls.semester,
     academicYear: cls.academic_year,
@@ -58,12 +61,12 @@ export default async function AdminPage() {
 
   return (
     <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100">
-      <header className="bg-white dark:bg-zinc-900 border-b border-zinc-200 dark:border-zinc-800">
+      <header className="sticky top-0 z-30 bg-white/80 dark:bg-zinc-900/80 backdrop-blur-md border-b border-zinc-200/80 dark:border-zinc-800/80">
         <div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Link
               href="/dashboard"
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 py-1.5 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 py-1.5 hover:bg-zinc-50 dark:hover:bg-zinc-800 active:scale-[0.97] active:bg-zinc-200 dark:active:bg-zinc-700 transition-all touch-manipulation"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               Dashboard

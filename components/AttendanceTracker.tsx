@@ -316,10 +316,18 @@ export function AttendanceTracker({
           {localLectures.map((lec) => {
             const isBusy = busyId === lec.id
             const markDisabled = isFutureDate || markingAll
+            const accentClass = lec.isCancelled
+              ? 'border-l-amber-500/70'
+              : lec.myStatus === 'present'
+              ? 'border-l-emerald-500'
+              : lec.myStatus === 'absent'
+              ? 'border-l-red-500'
+              : 'border-l-zinc-200 dark:border-l-zinc-700'
+
             return (
               <div
                 key={lec.id}
-                className={`bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4 transition ${
+                className={`bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 border-l-4 ${accentClass} rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4 transition-all ${
                   lec.isCancelled ? 'opacity-60' : ''
                 }`}
               >
