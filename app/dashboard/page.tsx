@@ -144,6 +144,15 @@ export default async function DashboardPage() {
           </div>
 
           <div className="flex items-center gap-2">
+            {isAdmin && (
+              <Link
+                href="/admin"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white border border-zinc-200 dark:border-zinc-800 rounded-lg px-3 py-1.5 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition"
+              >
+                <Shield className="h-3.5 w-3.5" />
+                Admin
+              </Link>
+            )}
             <ThemeToggle />
             <form action={signOut}>
               <button
@@ -167,7 +176,7 @@ export default async function DashboardPage() {
             {hasClasses
               ? 'Click a class card to manage subjects, mark attendance, or view your summary.'
               : isAdmin
-                ? `Signed in as ${user.email}. Join a class or create one to get started.`
+                ? `Signed in as ${user.email}. Join a class below, or open Admin to create one.`
                 : `Signed in as ${user.email}. Enter your class invite code to get started.`}
           </p>
         </div>
@@ -270,7 +279,7 @@ export default async function DashboardPage() {
             })}
           </div>
         ) : (
-          <ClassOnboarding isAdmin={isAdmin} />
+          <ClassOnboarding isAdmin={false} />
         )}
 
         <div className="mt-6 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 flex items-center gap-3">
@@ -278,9 +287,7 @@ export default async function DashboardPage() {
           <p className="text-sm text-zinc-600 dark:text-zinc-300">
             {hasClasses
               ? 'Your attendance stats update automatically whenever you mark a lecture.'
-              : isAdmin
-                ? 'Create or join your first class above to start tracking attendance.'
-                : 'Join a class using the invite code from your CR to start tracking attendance.'}
+              : 'Join a class using the invite code from your CR to start tracking attendance.'}
           </p>
         </div>
       </main>
