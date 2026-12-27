@@ -18,6 +18,7 @@ import { toast } from 'sonner'
 import {
   markAttendance,
   markAllPresent,
+  markAllAbsent,
   toggleLectureCancelled,
   setDayCancelled,
 } from '@/app/classes/[id]/attendance/actions'
@@ -181,15 +182,12 @@ export function AttendanceTracker({
       )
     )
 
-    const results = await Promise.all(
-      targetIds.map((id) => markAttendance(classId, id, 'absent'))
-    )
+    const res = await markAllAbsent(classId, targetIds)
     setMarkingAll(null)
 
-    const failed = results.find((r) => r?.error)
-    if (failed?.error) {
+    if (res?.error) {
       setLocalLectures(snapshot)
-      toast.error(failed.error)
+      toast.error(res.error)
       return
     }
     toast.success(`Marked ${targetIds.length} lectures absent`)
@@ -317,7 +315,7 @@ export function AttendanceTracker({
             className={`inline-flex items-center gap-1.5 text-xs font-medium px-3.5 py-2 rounded-xl border transition-all touch-manipulation active:scale-[0.96] cursor-pointer disabled:cursor-not-allowed disabled:active:scale-100 ${
               allMarkedPresent
                 ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300'
-                : 'bg-zinc-900 dark:bg-zinc-100 border-zinc-900 dark:border-zinc-100 text-white dark:text-zinc-900 hover:opacity-90'
+                : 'bg-zinc-900 dark:bg-zinc-100 border-zinc-900 dark:border-zinc-100 text-white dark:text-zinc-900 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 hover:border-emerald-500 hover:text-emerald-700 dark:hover:text-emerald-300'
             }`}
           >
             {markingAll === 'present' ? (
