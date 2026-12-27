@@ -1,7 +1,13 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/utils/supabase/server'
-import { LogOut, CalendarCheck, Shield, GraduationCap } from 'lucide-react'
+import {
+  LogOut,
+  CalendarCheck,
+  Shield,
+  GraduationCap,
+  ChevronRight,
+} from 'lucide-react'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { ClassOnboarding } from '@/components/ClassOnboarding'
 import {
@@ -147,7 +153,7 @@ export default async function DashboardPage() {
             {isAdmin && (
               <Link
                 href="/admin"
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white border border-zinc-200 dark:border-zinc-800 rounded-lg px-3 py-1.5 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white border border-zinc-200 dark:border-zinc-800 rounded-lg px-3 py-1.5 hover:bg-zinc-50 dark:hover:bg-zinc-800 active:scale-[0.97] active:bg-zinc-200 dark:active:bg-zinc-700 transition-all touch-manipulation"
               >
                 <Shield className="h-3.5 w-3.5" />
                 Admin
@@ -157,7 +163,7 @@ export default async function DashboardPage() {
             <form action={signOut}>
               <button
                 type="submit"
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white border border-zinc-200 dark:border-zinc-800 rounded-lg px-3 py-1.5 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white border border-zinc-200 dark:border-zinc-800 rounded-lg px-3 py-1.5 hover:bg-zinc-50 dark:hover:bg-zinc-800 active:scale-[0.97] active:bg-zinc-200 dark:active:bg-zinc-700 transition-all touch-manipulation cursor-pointer"
               >
                 <LogOut className="h-3.5 w-3.5" />
                 Sign out
@@ -195,7 +201,7 @@ export default async function DashboardPage() {
                 <Link
                   key={cls.id}
                   href={`/classes/${cls.id}`}
-                  className="block bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600 rounded-2xl p-6 transition"
+                  className="block bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600 active:scale-[0.99] active:bg-zinc-50 dark:active:bg-zinc-800/70 transition-all touch-manipulation rounded-2xl p-6"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
@@ -207,17 +213,20 @@ export default async function DashboardPage() {
                         {cls.semester} · {cls.academic_year}
                       </p>
                     </div>
-                    <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-1 rounded-md bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">
-                      {m.role === 'rep' ? (
-                        <>
-                          <Shield className="h-3 w-3" /> CR
-                        </>
-                      ) : (
-                        <>
-                          <GraduationCap className="h-3 w-3" /> Student
-                        </>
-                      )}
-                    </span>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-1 rounded-md bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">
+                        {m.role === 'rep' ? (
+                          <>
+                            <Shield className="h-3 w-3" /> CR
+                          </>
+                        ) : (
+                          <>
+                            <GraduationCap className="h-3 w-3" /> Student
+                          </>
+                        )}
+                      </span>
+                      <ChevronRight className="h-4 w-4 text-zinc-400" />
+                    </div>
                   </div>
 
                   <div className="mt-4 flex items-start justify-between gap-3">

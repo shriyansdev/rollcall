@@ -135,7 +135,7 @@ export function AdminPanel({ classes }: { classes: AdminClass[] }) {
             <button
               type="submit"
               disabled={creating}
-              className="inline-flex items-center gap-2 text-xs font-medium bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 px-4 py-2 rounded-lg hover:bg-zinc-800 dark:hover:bg-zinc-200 disabled:opacity-60 transition cursor-pointer"
+              className="inline-flex items-center gap-2 text-xs font-medium bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 px-4 py-2 rounded-lg hover:bg-zinc-800 dark:hover:bg-zinc-200 active:scale-[0.97] active:opacity-90 disabled:opacity-60 transition-all touch-manipulation cursor-pointer"
             >
               {creating && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               Create class
@@ -183,7 +183,7 @@ export function AdminPanel({ classes }: { classes: AdminClass[] }) {
                 <button
                   type="button"
                   onClick={() => setExpandedId(isOpen ? null : cls.id)}
-                  className="w-full px-5 py-4 flex items-center justify-between gap-4 text-left hover:bg-zinc-50 dark:hover:bg-zinc-800/50 transition cursor-pointer"
+                  className="w-full px-5 py-4 flex items-center justify-between gap-4 text-left hover:bg-zinc-50 dark:hover:bg-zinc-800/50 active:bg-zinc-100 dark:active:bg-zinc-800 transition-colors touch-manipulation cursor-pointer"
                 >
                   <div>
                     <h3 className="text-base font-semibold tracking-tight">
@@ -206,7 +206,7 @@ export function AdminPanel({ classes }: { classes: AdminClass[] }) {
                         e.stopPropagation()
                         copyCode(cls.id, cls.inviteCode)
                       }}
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-widest bg-zinc-100 dark:bg-zinc-800 px-2.5 py-1 rounded-md hover:bg-zinc-200 dark:hover:bg-zinc-700 transition"
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-widest bg-zinc-100 dark:bg-zinc-800 px-2.5 py-1 rounded-md hover:bg-zinc-200 dark:hover:bg-zinc-700 active:scale-[0.95] active:bg-zinc-300 dark:active:bg-zinc-600 transition-all touch-manipulation"
                       title="Copy invite code"
                     >
                       {cls.inviteCode}
@@ -276,10 +276,10 @@ export function AdminPanel({ classes }: { classes: AdminClass[] }) {
                                   onClick={() =>
                                     handleToggleRole(cls.id, m.userId, m.role)
                                   }
-                                  className={`text-xs font-medium px-3 py-1 rounded-lg border transition cursor-pointer disabled:opacity-60 inline-flex items-center gap-1 ${
+                                  className={`text-xs font-medium px-3 py-1 rounded-lg border transition-all touch-manipulation active:scale-[0.95] cursor-pointer disabled:opacity-60 inline-flex items-center gap-1 ${
                                     isRep
-                                      ? 'border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800'
-                                      : 'border-zinc-900 dark:border-zinc-100 bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-800 dark:hover:bg-zinc-200'
+                                      ? 'border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 active:bg-zinc-200 dark:active:bg-zinc-700'
+                                      : 'border-zinc-900 dark:border-zinc-100 bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-800 dark:hover:bg-zinc-200 active:opacity-90'
                                   }`}
                                 >
                                   {isBusy && (
