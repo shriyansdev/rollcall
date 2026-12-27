@@ -12,6 +12,8 @@ import {
   MapPin,
   Loader2,
   BookOpen,
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react'
 import {
   addSubject,
@@ -67,6 +69,8 @@ export function TimetableManager({
   slots: Slot[]
 }) {
   const router = useRouter()
+
+  const [subjectsOpen, setSubjectsOpen] = useState(false)
 
   const [subLoading, setSubLoading] = useState(false)
   const [subError, setSubError] = useState<string | null>(null)
@@ -137,88 +141,103 @@ export function TimetableManager({
 
   return (
     <div className="space-y-6">
-      {/* Subjects Section */}
-      <section className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6">
-        <div className="flex items-center gap-2 mb-4">
-          <BookOpen className="h-4.5 w-4.5 text-zinc-500" />
-          <h2 className="text-base font-semibold">Subjects</h2>
-          <span className="text-xs text-zinc-400">({subjects.length})</span>
-        </div>
-
-        {subjects.length === 0 ? (
-          <p className="text-sm text-zinc-500 dark:text-zinc-400 mb-4">
-            No subjects added yet.{isRep ? ' Add your first subject below.' : ''}
-          </p>
-        ) : (
-          <div className="flex flex-wrap gap-2 mb-5">
-            {subjects.map((sub) => (
-              <div
-                key={sub.id}
-                className="inline-flex items-center gap-2 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800/60 px-3 py-1.5 text-sm"
-              >
-                <span className="font-medium">{sub.name}</span>
-                {sub.short_name && sub.short_name !== sub.name && (
-                  <span className="text-xs text-zinc-400">({sub.short_name})</span>
-                )}
-                <span className="text-[10px] uppercase tracking-wide px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-zinc-700 text-zinc-700 dark:text-zinc-200">
-                  {sub.type}
-                </span>
-                {isRep && (
-                  <button
-                    type="button"
-                    onClick={() => deleteSubject(classId, sub.id)}
-                    title="Delete subject"
-                    className="p-1 rounded-md text-zinc-400 hover:text-red-500 active:scale-[0.9] active:bg-red-50 dark:active:bg-red-950/40 transition-all touch-manipulation cursor-pointer"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
-                )}
-              </div>
-            ))}
+      {/* Subjects Section (Collapsible) */}
+      <section className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl overflow-hidden">
+        <button
+          type="button"
+          onClick={() => setSubjectsOpen((v) => !v)}
+          className="w-full px-6 py-4 flex items-center justify-between gap-2 text-left hover:bg-zinc-50 dark:hover:bg-zinc-800/50 active:bg-zinc-100 dark:active:bg-zinc-800 transition-colors touch-manipulation cursor-pointer"
+        >
+          <div className="flex items-center gap-2">
+            <BookOpen className="h-4.5 w-4.5 text-zinc-500" />
+            <h2 className="text-base font-semibold">Subjects</h2>
+            <span className="text-xs text-zinc-400">({subjects.length})</span>
           </div>
-        )}
+          {subjectsOpen ? (
+            <ChevronUp className="h-4 w-4 text-zinc-400 shrink-0" />
+          ) : (
+            <ChevronDown className="h-4 w-4 text-zinc-400 shrink-0" />
+          )}
+        </button>
 
-        {isRep && (
-          <form
-            action={handleAddSubject}
-            className="grid grid-cols-1 sm:grid-cols-4 gap-2 pt-4 border-t border-zinc-100 dark:border-zinc-800"
-          >
-            <input
-              name="name"
-              required
-              placeholder="Subject name (e.g. Engg Maths II)"
-              className="sm:col-span-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-transparent px-3 py-2 text-sm outline-none focus:border-zinc-900 dark:focus:border-zinc-400"
-            />
-            <input
-              name="shortName"
-              placeholder="Short (e.g. EM-II)"
-              className="rounded-lg border border-zinc-200 dark:border-zinc-700 bg-transparent px-3 py-2 text-sm outline-none focus:border-zinc-900 dark:focus:border-zinc-400"
-            />
-            <div className="flex gap-2">
-              <select
-                name="type"
-                defaultValue="lecture"
-                className="flex-1 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-2 text-sm outline-none"
+        {subjectsOpen && (
+          <div className="px-6 pb-6 pt-2 border-t border-zinc-100 dark:border-zinc-800">
+            {subjects.length === 0 ? (
+              <p className="text-sm text-zinc-500 dark:text-zinc-400 mb-4">
+                No subjects added yet.{isRep ? ' Add your first subject below.' : ''}
+              </p>
+            ) : (
+              <div className="flex flex-wrap gap-2 mb-5">
+                {subjects.map((sub) => (
+                  <div
+                    key={sub.id}
+                    className="inline-flex items-center gap-2 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800/60 px-3 py-1.5 text-sm"
+                  >
+                    <span className="font-medium">{sub.name}</span>
+                    {sub.short_name && sub.short_name !== sub.name && (
+                      <span className="text-xs text-zinc-400">({sub.short_name})</span>
+                    )}
+                    <span className="text-[10px] uppercase tracking-wide px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-zinc-700 text-zinc-700 dark:text-zinc-200">
+                      {sub.type}
+                    </span>
+                    {isRep && (
+                      <button
+                        type="button"
+                        onClick={() => deleteSubject(classId, sub.id)}
+                        title="Delete subject"
+                        className="p-1 rounded-md text-zinc-400 hover:text-red-500 active:scale-[0.9] active:bg-red-50 dark:active:bg-red-950/40 transition-all touch-manipulation cursor-pointer"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {isRep && (
+              <form
+                action={handleAddSubject}
+                className="grid grid-cols-1 sm:grid-cols-4 gap-2 pt-4 border-t border-zinc-100 dark:border-zinc-800"
               >
-                <option value="lecture">Lecture</option>
-                <option value="lab">Lab</option>
-                <option value="tutorial">Tutorial</option>
-              </select>
-              <button
-                type="submit"
-                disabled={subLoading}
-                className="inline-flex items-center gap-1 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 px-3 py-2 text-xs font-medium hover:bg-zinc-800 dark:hover:bg-zinc-200 active:scale-[0.96] active:opacity-90 transition-all touch-manipulation disabled:opacity-60 cursor-pointer"
-              >
-                {subLoading ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                ) : (
-                  <Plus className="h-3.5 w-3.5" />
-                )}
-                Add
-              </button>
-            </div>
-            {subError && <p className="sm:col-span-4 text-xs text-red-500">{subError}</p>}
-          </form>
+                <input
+                  name="name"
+                  required
+                  placeholder="Subject name (e.g. Engg Maths II)"
+                  className="sm:col-span-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-transparent px-3 py-2 text-sm outline-none focus:border-zinc-900 dark:focus:border-zinc-400"
+                />
+                <input
+                  name="shortName"
+                  placeholder="Short (e.g. EM-II)"
+                  className="rounded-lg border border-zinc-200 dark:border-zinc-700 bg-transparent px-3 py-2 text-sm outline-none focus:border-zinc-900 dark:focus:border-zinc-400"
+                />
+                <div className="flex gap-2">
+                  <select
+                    name="type"
+                    defaultValue="lecture"
+                    className="flex-1 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-2 text-sm outline-none"
+                  >
+                    <option value="lecture">Lecture</option>
+                    <option value="lab">Lab</option>
+                    <option value="tutorial">Tutorial</option>
+                  </select>
+                  <button
+                    type="submit"
+                    disabled={subLoading}
+                    className="inline-flex items-center gap-1 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 px-3 py-2 text-xs font-medium hover:bg-zinc-800 dark:hover:bg-zinc-200 active:scale-[0.96] active:opacity-90 transition-all touch-manipulation disabled:opacity-60 cursor-pointer"
+                  >
+                    {subLoading ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Plus className="h-3.5 w-3.5" />
+                    )}
+                    Add
+                  </button>
+                </div>
+                {subError && <p className="sm:col-span-4 text-xs text-red-500">{subError}</p>}
+              </form>
+            )}
+          </div>
         )}
       </section>
 

@@ -3,6 +3,15 @@
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/utils/supabase/server'
 
+function getTodayIST() {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date())
+}
+
 export async function markAttendance(
   classId: string,
   lectureId: string,
@@ -14,6 +23,22 @@ export async function markAttendance(
   } = await supabase.auth.getUser()
 
   if (!user) return { error: 'Not authenticated' }
+
+  // Block marking attendance for future dates (IST)
+  const { data: lecture, error: lecErr } = await supabase
+    .from('lectures')
+    .select('lecture_date')
+    .eq('id', lectureId)
+    .eq('class_id', classId)
+    .single()
+
+  if (lecErr || !lecture) {
+    return { error: 'Lecture not found.' }
+  }
+
+  if (lecture.lecture_date > getTodayIST()) {
+    return { error: 'You cannot mark attendance for future dates.' }
+  }
 
   // Enforce batch selection for everyone (Students & CRs) if this class uses batches
   const [{ data: member }, { count: batchSlotCount }] = await Promise.all([

@@ -31,6 +31,15 @@ export type LectureItem = {
   myStatus: 'present' | 'absent' | null
 }
 
+function getTodayIST() {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date())
+}
+
 function formatTime(t: string) {
   const [hh, mm] = t.slice(0, 5).split(':').map(Number)
   const period = hh >= 12 ? 'PM' : 'AM'
@@ -73,10 +82,16 @@ export function AttendanceTracker({
   const [busyId, setBusyId] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
+  const todayIST = getTodayIST()
+  const isFutureDate = selectedDate > todayIST
+  const isToday = selectedDate === todayIST
+  const lockFuture = mode === 'mark'
+
   const allCancelled =
     lectures.length > 0 && lectures.every((l) => l.isCancelled)
 
   function goToDate(dateStr: string) {
+    if (lockFuture && dateStr > todayIST) return
     const base =
       mode === 'manage'
         ? `/classes/${classId}/manage`
@@ -89,6 +104,10 @@ export function AttendanceTracker({
     current: 'present' | 'absent' | null,
     target: 'present' | 'absent'
   ) {
+    if (isFutureDate) {
+      setError('You cannot mark attendance for future dates.')
+      return
+    }
     setBusyId(lectureId)
     setError(null)
     const next = current === target ? null : target
@@ -149,6 +168,7 @@ export function AttendanceTracker({
           <input
             type="date"
             value={selectedDate}
+            max={lockFuture ? todayIST : undefined}
             onChange={(e) => e.target.value && goToDate(e.target.value)}
             className="text-xs rounded-lg border border-zinc-200 dark:border-zinc-700 bg-transparent px-2 py-1 outline-none touch-manipulation cursor-pointer"
           />
@@ -156,13 +176,21 @@ export function AttendanceTracker({
 
         <button
           type="button"
+          disabled={lockFuture && (isToday || isFutureDate)}
           onClick={() => goToDate(shiftDate(selectedDate, 1))}
-          className="inline-flex items-center gap-1 text-xs font-medium px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 active:scale-[0.95] active:bg-zinc-100 dark:active:bg-zinc-800 transition-all touch-manipulation cursor-pointer"
+          className="inline-flex items-center gap-1 text-xs font-medium px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 active:scale-[0.95] active:bg-zinc-100 dark:active:bg-zinc-800 transition-all touch-manipulation cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:active:scale-100"
         >
           Next
           <ChevronRight className="h-3.5 w-3.5" />
         </button>
       </div>
+
+      {/* Warning if someone manually opens a future ?date= URL in mark mode */}
+      {lockFuture && isFutureDate && (
+        <div className="text-xs text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 rounded-xl px-4 py-2.5">
+          Attendance can only be marked up to today&apos;s date ({formatDisplayDate(todayIST)}).
+        </div>
+      )}
 
       {/* CR-only Holiday Toggle (only in manage mode) */}
       {mode === 'manage' && isRep && lectures.length > 0 && (
@@ -205,6 +233,7 @@ export function AttendanceTracker({
         <div className="space-y-3">
           {lectures.map((lec) => {
             const isBusy = busyId === lec.id
+            const markDisabled = isBusy || isFutureDate
             return (
               <div
                 key={lec.id}
@@ -257,11 +286,11 @@ export function AttendanceTracker({
                     <>
                       <button
                         type="button"
-                        disabled={isBusy}
+                        disabled={markDisabled}
                         onClick={() =>
                           handleMark(lec.id, lec.myStatus, 'present')
                         }
-                        className={`inline-flex items-center gap-1.5 text-xs font-medium px-3.5 py-2 rounded-lg border transition-all touch-manipulation active:scale-[0.95] cursor-pointer disabled:opacity-50 ${
+                        className={`inline-flex items-center gap-1.5 text-xs font-medium px-3.5 py-2 rounded-lg border transition-all touch-manipulation active:scale-[0.95] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100 ${
                           lec.myStatus === 'present'
                             ? 'bg-emerald-600 border-emerald-600 text-white active:bg-emerald-700'
                             : 'border-zinc-200 dark:border-zinc-700 hover:border-emerald-500 hover:text-emerald-600 active:bg-emerald-50 dark:active:bg-emerald-950/40'
@@ -277,11 +306,11 @@ export function AttendanceTracker({
 
                       <button
                         type="button"
-                        disabled={isBusy}
+                        disabled={markDisabled}
                         onClick={() =>
                           handleMark(lec.id, lec.myStatus, 'absent')
                         }
-                        className={`inline-flex items-center gap-1.5 text-xs font-medium px-3.5 py-2 rounded-lg border transition-all touch-manipulation active:scale-[0.95] cursor-pointer disabled:opacity-50 ${
+                        className={`inline-flex items-center gap-1.5 text-xs font-medium px-3.5 py-2 rounded-lg border transition-all touch-manipulation active:scale-[0.95] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100 ${
                           lec.myStatus === 'absent'
                             ? 'bg-red-600 border-red-600 text-white active:bg-red-700'
                             : 'border-zinc-200 dark:border-zinc-700 hover:border-red-500 hover:text-red-500 active:bg-red-50 dark:active:bg-red-950/40'
