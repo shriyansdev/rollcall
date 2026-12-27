@@ -1,0 +1,283 @@
+import Link from 'next/link'
+import { redirect } from 'next/navigation'
+import { createClient } from '@/utils/supabase/server'
+import { LogOut, CalendarCheck, Shield, GraduationCap } from 'lucide-react'
+import { ThemeToggle } from '@/components/ThemeToggle'
+import { ClassOnboarding } from '@/components/ClassOnboarding'
+import {
+  calculateGroupedAttendance,
+  type RawAttendanceEntry,
+} from '@/utils/attendance'
+
+export default async function DashboardPage() {
+  const supabase = await createClient()
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+
+  if (!user) {
+    redirect('/login')
+  }
+
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('full_name')
+    .eq('id', user.id)
+    .single()
+
+  // Fetch classes this user belongs to
+  const { data: memberships } = await supabase
+    .from('class_members')
+    .select(`
+      role,
+      batch,
+      classes (
+        id,
+        name,
+        department,
+        semester,
+        academic_year,
+        invite_code
+      )
+    `)
+    .eq('user_id', user.id)
+
+  // Fetch attendance stats per class (using grouped subject average)
+  const classIds = (memberships || [])
+    .map((m: any) =>
+      Array.isArray(m.classes) ? m.classes[0]?.id : m.classes?.id
+    )
+    .filter(Boolean) as string[]
+
+  const statsByClass = new Map<
+    string,
+    { pct: number; present: number; total: number; lowSubjects: string[] }
+  >()
+
+  if (classIds.length > 0) {
+    const [{ data: lectures }, { data: attendance }] = await Promise.all([
+      supabase
+        .from('lectures')
+        .select('id, class_id, batch, subjects ( name, short_name )')
+        .in('class_id', classIds)
+        .eq('is_cancelled', false),
+      supabase
+        .from('attendance')
+        .select('lecture_id, status')
+        .eq('user_id', user.id),
+    ])
+
+    const batchByClass = new Map<string, string | null>()
+    for (const m of memberships || []) {
+      const cls = Array.isArray(m.classes) ? m.classes[0] : m.classes
+      if (cls) batchByClass.set(cls.id, m.batch || null)
+    }
+
+    const lectureInfo = new Map<
+      string,
+      { classId: string; subjectName: string }
+    >()
+    for (const l of (lectures || []) as any[]) {
+      const myBatch = batchByClass.get(l.class_id)
+      if (
+        myBatch &&
+        l.batch &&
+        l.batch.trim().toLowerCase() !== myBatch.trim().toLowerCase()
+      ) {
+        continue
+      }
+      const sub = Array.isArray(l.subjects) ? l.subjects[0] : l.subjects
+      if (sub) {
+        lectureInfo.set(l.id, {
+          classId: l.class_id,
+          subjectName: sub.short_name || sub.name,
+        })
+      }
+    }
+
+    const entriesByClass = new Map<string, RawAttendanceEntry[]>()
+    for (const a of attendance || []) {
+      const info = lectureInfo.get(a.lecture_id)
+      if (!info) continue
+      const list = entriesByClass.get(info.classId) || []
+      list.push({
+        subjectName: info.subjectName,
+        status: a.status as 'present' | 'absent',
+      })
+      entriesByClass.set(info.classId, list)
+    }
+
+    for (const [cid, list] of entriesByClass.entries()) {
+      const res = calculateGroupedAttendance(list)
+      const lowSubjects = res.subjects
+        .filter((s) => s.pct < 75)
+        .map((s) => s.name)
+
+      statsByClass.set(cid, {
+        pct: res.overallPct,
+        present: res.totalPresent,
+        total: res.overallTotal,
+        lowSubjects,
+      })
+    }
+  }
+
+  async function signOut() {
+    'use server'
+    const supabase = await createClient()
+    await supabase.auth.signOut()
+    redirect('/login')
+  }
+
+  const hasClasses = memberships && memberships.length > 0
+
+  return (
+    <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100">
+      <header className="bg-white dark:bg-zinc-900 border-b border-zinc-200 dark:border-zinc-800">
+        <div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <span className="h-2.5 w-2.5 rounded-full bg-zinc-900 dark:bg-zinc-100" />
+            <span className="font-semibold tracking-tight">RollCall</span>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <form action={signOut}>
+              <button
+                type="submit"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white border border-zinc-200 dark:border-zinc-800 rounded-lg px-3 py-1.5 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition cursor-pointer"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                Sign out
+              </button>
+            </form>
+          </div>
+        </div>
+      </header>
+
+      <main className="max-w-5xl mx-auto px-4 py-8">
+        <div className="mb-8">
+          <h1 className="text-2xl font-semibold tracking-tight">
+            Hi, {profile?.full_name || 'Student'}
+          </h1>
+          <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1">
+            {hasClasses
+              ? 'Click a class card to manage subjects, mark attendance, or view your summary.'
+              : `Signed in as ${user.email}. Join a class or create one to get started.`}
+          </p>
+        </div>
+
+        {hasClasses ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {memberships.map((m: any) => {
+              const cls = Array.isArray(m.classes) ? m.classes[0] : m.classes
+              if (!cls) return null
+
+              const stat = statsByClass.get(cls.id)
+              const pct = stat && stat.total > 0 ? stat.pct : null
+              const lowCount = stat?.lowSubjects.length || 0
+
+              return (
+                <Link
+                  key={cls.id}
+                  href={`/classes/${cls.id}`}
+                  className="block bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600 rounded-2xl p-6 transition"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <h2 className="text-lg font-semibold tracking-tight">
+                        {cls.name}
+                      </h2>
+                      <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+                        {cls.department ? `${cls.department} · ` : ''}Semester{' '}
+                        {cls.semester} · {cls.academic_year}
+                      </p>
+                    </div>
+                    <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-1 rounded-md bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">
+                      {m.role === 'rep' ? (
+                        <>
+                          <Shield className="h-3 w-3" /> CR
+                        </>
+                      ) : (
+                        <>
+                          <GraduationCap className="h-3 w-3" /> Student
+                        </>
+                      )}
+                    </span>
+                  </div>
+
+                  <div className="mt-4 flex items-start justify-between gap-3">
+                    {m.batch ? (
+                      <p className="text-xs text-zinc-500 dark:text-zinc-400 pt-1">
+                        Lab batch:{' '}
+                        <span className="text-zinc-900 dark:text-zinc-100 font-medium">
+                          {m.batch}
+                        </span>
+                      </p>
+                    ) : (
+                      <span className="text-xs text-zinc-400 pt-1">
+                        No batch selected
+                      </span>
+                    )}
+
+                    <div className="flex flex-col items-end gap-1">
+                      {pct !== null ? (
+                        <span
+                          className={`text-xs font-semibold px-2.5 py-1 rounded-md ${
+                            pct >= 75
+                              ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300'
+                              : 'bg-red-50 dark:bg-red-950/50 text-red-700 dark:text-red-300'
+                          }`}
+                        >
+                          {pct}%
+                        </span>
+                      ) : (
+                        <span className="text-xs text-zinc-400">
+                          No attendance yet
+                        </span>
+                      )}
+
+                      {lowCount > 0 && (
+                        <span
+                          title={stat!.lowSubjects.join(', ')}
+                          className="text-[11px] font-medium text-red-500 dark:text-red-400"
+                        >
+                          {lowCount === 1
+                            ? `${stat!.lowSubjects[0]} below 75%`
+                            : `${lowCount} subjects below 75%`}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  {m.role === 'rep' && (
+                    <div className="mt-4 pt-4 border-t border-zinc-100 dark:border-zinc-800 flex items-center justify-between">
+                      <span className="text-xs text-zinc-500 dark:text-zinc-400">
+                        Class invite code
+                      </span>
+                      <code className="text-xs font-semibold tracking-widest bg-zinc-100 dark:bg-zinc-800 px-2.5 py-1 rounded-md">
+                        {cls.invite_code}
+                      </code>
+                    </div>
+                  )}
+                </Link>
+              )
+            })}
+          </div>
+        ) : (
+          <ClassOnboarding />
+        )}
+
+        <div className="mt-6 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 flex items-center gap-3">
+          <CalendarCheck className="h-5 w-5 text-zinc-400 dark:text-zinc-500 shrink-0" />
+          <p className="text-sm text-zinc-600 dark:text-zinc-300">
+            {hasClasses
+              ? 'Your attendance stats update automatically whenever you mark a lecture.'
+              : 'Create or join your first class above to start tracking attendance.'}
+          </p>
+        </div>
+      </main>
+    </div>
+  )
+}

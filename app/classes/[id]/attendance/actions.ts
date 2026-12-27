@@ -1,0 +1,108 @@
+'use server'
+
+import { revalidatePath } from 'next/cache'
+import { createClient } from '@/utils/supabase/server'
+
+export async function markAttendance(
+  classId: string,
+  lectureId: string,
+  status: 'present' | 'absent' | null
+) {
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+
+  if (!user) return { error: 'Not authenticated' }
+
+  // Enforce batch selection for everyone (Students & CRs) if this class uses batches
+  const [{ data: member }, { count: batchSlotCount }] = await Promise.all([
+    supabase
+      .from('class_members')
+      .select('batch')
+      .eq('class_id', classId)
+      .eq('user_id', user.id)
+      .single(),
+    supabase
+      .from('timetable_slots')
+      .select('id', { count: 'exact', head: true })
+      .eq('class_id', classId)
+      .not('batch', 'is', null),
+  ])
+
+  if ((batchSlotCount || 0) > 0 && !member?.batch) {
+    return { error: 'Please select your lab batch before marking attendance.' }
+  }
+
+  if (status === null) {
+    const { error } = await supabase
+      .from('attendance')
+      .delete()
+      .eq('lecture_id', lectureId)
+      .eq('user_id', user.id)
+
+    if (error) return { error: error.message }
+  } else {
+    const { error } = await supabase.from('attendance').upsert(
+      {
+        lecture_id: lectureId,
+        user_id: user.id,
+        status,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: 'lecture_id,user_id' }
+    )
+
+    if (error) return { error: error.message }
+  }
+
+  revalidatePath(`/classes/${classId}/attendance`)
+  revalidatePath(`/classes/${classId}/summary`)
+  revalidatePath(`/classes/${classId}/leaderboard`)
+  revalidatePath('/dashboard')
+  return { success: true }
+}
+
+export async function toggleLectureCancelled(
+  classId: string,
+  lectureId: string,
+  isCancelled: boolean
+) {
+  const supabase = await createClient()
+  const { error } = await supabase
+    .from('lectures')
+    .update({ is_cancelled: isCancelled })
+    .eq('id', lectureId)
+    .eq('class_id', classId)
+
+  if (error) return { error: error.message }
+
+  revalidatePath(`/classes/${classId}/attendance`)
+  revalidatePath(`/classes/${classId}/manage`)
+  revalidatePath(`/classes/${classId}/summary`)
+  revalidatePath(`/classes/${classId}/leaderboard`)
+  revalidatePath('/dashboard')
+  return { success: true }
+}
+
+export async function setDayCancelled(
+  classId: string,
+  lectureDate: string,
+  isCancelled: boolean
+) {
+  const supabase = await createClient()
+  const { error } = await supabase
+    .from('lectures')
+    .update({ is_cancelled: isCancelled })
+    .eq('class_id', classId)
+    .eq('lecture_date', lectureDate)
+
+  if (error) return { error: error.message }
+
+  revalidatePath(`/classes/${classId}/attendance`)
+  revalidatePath(`/classes/${classId}/manage`)
+  revalidatePath(`/classes/${classId}/summary`)
+  revalidatePath(`/classes/${classId}/leaderboard`)
+  revalidatePath('/dashboard')
+  return { success: true }
+}
