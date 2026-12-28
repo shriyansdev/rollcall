@@ -34,57 +34,56 @@ export function ClassOnboarding({ isAdmin = false }: { isAdmin?: boolean }) {
   }
 
   return (
-    <div
-      className={
-        isAdmin ? 'grid grid-cols-1 md:grid-cols-2 gap-4' : 'max-w-md'
-      }
-    >
+    <div className={isAdmin ? 'grid grid-cols-1 md:grid-cols-2 gap-5' : 'w-full'}>
       {/* Join Class Card */}
-      <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6">
-        <div className="h-9 w-9 rounded-lg bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center mb-4">
-          <Users className="h-4.5 w-4.5 text-zinc-700 dark:text-zinc-300" />
+      <div className="surface-card rounded-2xl p-6 sm:p-7">
+        <div className="h-10 w-10 rounded-xl bg-black/5 dark:bg-white/5 border border-[var(--line)] flex items-center justify-center mb-4">
+          <Users className="h-4.5 w-4.5 text-[var(--ink)]" />
         </div>
-        <h2 className="text-base font-semibold">Join your class</h2>
-        <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1 mb-4">
-          Have a 6-character invite code from your CR? Enter it below.
+        <h2 className="text-lg font-semibold tracking-[-0.02em]">
+          Join your class
+        </h2>
+        <p className="text-sm text-[var(--muted)] mt-1 mb-5">
+          Enter the 6-character invite code shared by your CR.
         </p>
 
         <form action={handleJoin} className="space-y-3">
-          <div>
+          <div className="flex flex-col sm:flex-row gap-2.5">
             <input
               name="inviteCode"
               type="text"
               required
               maxLength={6}
-              placeholder="e.g. A1B2C3"
-              className="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 bg-transparent px-3 py-2 text-sm uppercase tracking-widest outline-none focus:border-zinc-900 dark:focus:border-zinc-400"
+              placeholder="A1B2C3"
+              className="flex-1 rounded-xl border border-[var(--line)] bg-black/[0.02] dark:bg-white/[0.03] px-3.5 py-2.5 text-sm font-mono uppercase tracking-[0.2em] placeholder:tracking-[0.2em] placeholder:text-[var(--muted)]/60 outline-none focus:border-blue-500/50 transition-colors"
             />
+            <button
+              type="submit"
+              disabled={joinLoading}
+              className="inline-flex items-center justify-center gap-2 text-xs font-medium bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 px-5 py-2.5 rounded-xl hover:opacity-90 active:scale-[0.98] disabled:opacity-60 transition-all touch-manipulation cursor-pointer whitespace-nowrap shrink-0"
+            >
+              {joinLoading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+              Join class
+            </button>
           </div>
 
           {joinError && (
             <p className="text-xs text-red-600 dark:text-red-400">{joinError}</p>
           )}
-
-          <button
-            type="submit"
-            disabled={joinLoading}
-            className="inline-flex items-center gap-2 text-xs font-medium bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 px-4 py-2 rounded-lg hover:bg-zinc-800 dark:hover:bg-zinc-200 disabled:opacity-60 transition cursor-pointer"
-          >
-            {joinLoading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-            Join class
-          </button>
         </form>
       </div>
 
       {/* Create Class Card (Admin only) */}
       {isAdmin && (
-        <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6">
-          <div className="h-9 w-9 rounded-lg bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center mb-4">
-            <PlusCircle className="h-4.5 w-4.5 text-zinc-700 dark:text-zinc-300" />
+        <div className="surface-card rounded-2xl p-6 sm:p-7">
+          <div className="h-10 w-10 rounded-xl bg-black/5 dark:bg-white/5 border border-[var(--line)] flex items-center justify-center mb-4">
+            <PlusCircle className="h-4.5 w-4.5 text-[var(--ink)]" />
           </div>
-          <h2 className="text-base font-semibold">Create a class (Admin)</h2>
-          <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1 mb-4">
-            Set up your class and get an invite code for classmates.
+          <h2 className="text-lg font-semibold tracking-[-0.02em]">
+            Create a class
+          </h2>
+          <p className="text-sm text-[var(--muted)] mt-1 mb-5">
+            Set up a division and generate an invite code for classmates.
           </p>
 
           <form action={handleCreate} className="space-y-3">
@@ -93,21 +92,21 @@ export function ClassOnboarding({ isAdmin = false }: { isAdmin?: boolean }) {
               type="text"
               required
               placeholder="College (e.g. VESIT, Mumbai)"
-              className="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 bg-transparent px-3 py-2 text-sm outline-none focus:border-zinc-900 dark:focus:border-zinc-400"
+              className="w-full rounded-xl border border-[var(--line)] bg-black/[0.02] dark:bg-white/[0.03] px-3.5 py-2.5 text-sm placeholder:text-[var(--muted)]/60 outline-none focus:border-blue-500/50 transition-colors"
             />
             <input
               name="className"
               type="text"
               required
               placeholder="Class (e.g. D10A or SE Comps A)"
-              className="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 bg-transparent px-3 py-2 text-sm outline-none focus:border-zinc-900 dark:focus:border-zinc-400"
+              className="w-full rounded-xl border border-[var(--line)] bg-black/[0.02] dark:bg-white/[0.03] px-3.5 py-2.5 text-sm placeholder:text-[var(--muted)]/60 outline-none focus:border-blue-500/50 transition-colors"
             />
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-2.5">
               <input
                 name="department"
                 type="text"
                 placeholder="Dept (e.g. Comps)"
-                className="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 bg-transparent px-3 py-2 text-sm outline-none focus:border-zinc-900 dark:focus:border-zinc-400"
+                className="w-full rounded-xl border border-[var(--line)] bg-black/[0.02] dark:bg-white/[0.03] px-3.5 py-2.5 text-sm placeholder:text-[var(--muted)]/60 outline-none focus:border-blue-500/50 transition-colors"
               />
               <input
                 name="semester"
@@ -116,7 +115,7 @@ export function ClassOnboarding({ isAdmin = false }: { isAdmin?: boolean }) {
                 max={8}
                 defaultValue={4}
                 placeholder="Sem"
-                className="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 bg-transparent px-3 py-2 text-sm outline-none focus:border-zinc-900 dark:focus:border-zinc-400"
+                className="w-full rounded-xl border border-[var(--line)] bg-black/[0.02] dark:bg-white/[0.03] px-3.5 py-2.5 text-sm placeholder:text-[var(--muted)]/60 outline-none focus:border-blue-500/50 transition-colors"
               />
             </div>
 
@@ -126,16 +125,18 @@ export function ClassOnboarding({ isAdmin = false }: { isAdmin?: boolean }) {
               </p>
             )}
             {createdCode && (
-              <p className="text-xs text-emerald-600 dark:text-emerald-400 inline-flex items-center gap-1">
+              <p className="text-xs text-emerald-600 dark:text-emerald-400 inline-flex items-center gap-1.5">
                 <Check className="h-3.5 w-3.5" /> Created! Invite code:{' '}
-                <strong>{createdCode}</strong>
+                <code className="font-mono font-semibold tracking-[0.18em]">
+                  {createdCode}
+                </code>
               </p>
             )}
 
             <button
               type="submit"
               disabled={createLoading}
-              className="inline-flex items-center gap-2 text-xs font-medium bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 px-4 py-2 rounded-lg hover:bg-zinc-800 dark:hover:bg-zinc-200 disabled:opacity-60 transition cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 text-xs font-medium bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 px-5 py-2.5 rounded-xl hover:opacity-90 active:scale-[0.98] disabled:opacity-60 transition-all touch-manipulation cursor-pointer"
             >
               {createLoading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               Create class

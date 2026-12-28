@@ -239,9 +239,17 @@ export default async function DashboardPage() {
         </div>
       </header>
 
-      <main className="max-w-5xl w-full mx-auto px-5 py-10 flex-1">
+      <main
+        className={`w-full mx-auto px-5 py-10 flex-1 ${
+          hasClasses ? 'max-w-5xl' : 'max-w-lg flex flex-col justify-center'
+        }`}
+      >
         {/* Editorial Header */}
-        <div className="flex flex-wrap items-end justify-between gap-4 pb-7 mb-8 border-b border-[var(--line)]">
+        <div
+          className={`flex flex-wrap items-end justify-between gap-4 pb-7 mb-8 border-b border-[var(--line)] ${
+            !hasClasses ? 'text-center justify-center' : ''
+          }`}
+        >
           <div>
             <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--muted)] mb-2">
               {getFormattedTodayIST()}
@@ -253,8 +261,8 @@ export default async function DashboardPage() {
               {hasClasses
                 ? 'Select a class to mark today’s lectures or check your 75% standing.'
                 : isAdmin
-                  ? `Signed in as ${user.email}. Join a class below, or open Admin to create one.`
-                  : `Signed in as ${user.email}. Enter your class invite code to get started.`}
+                  ? `Signed in as ${user.email}. Join a class below or open Admin.`
+                  : `Signed in as ${user.email}.`}
             </p>
           </div>
 
@@ -267,134 +275,134 @@ export default async function DashboardPage() {
         </div>
 
         {hasClasses ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            {memberships.map((m: any) => {
-              const cls = Array.isArray(m.classes) ? m.classes[0] : m.classes
-              if (!cls) return null
+          <>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              {memberships.map((m: any) => {
+                const cls = Array.isArray(m.classes) ? m.classes[0] : m.classes
+                if (!cls) return null
 
-              const stat = statsByClass.get(cls.id)
-              const pct = stat && stat.total > 0 ? stat.pct : null
-              const lowCount = stat?.lowSubjects.length || 0
-              const unmarked = stat?.unmarkedToday || 0
+                const stat = statsByClass.get(cls.id)
+                const pct = stat && stat.total > 0 ? stat.pct : null
+                const lowCount = stat?.lowSubjects.length || 0
+                const unmarked = stat?.unmarkedToday || 0
 
-              const topBarColor =
-                lowCount > 0
-                  ? 'bg-red-500/80'
-                  : unmarked > 0
-                    ? 'bg-amber-500/80'
-                    : 'bg-blue-500/60'
+                const topBarColor =
+                  lowCount > 0
+                    ? 'bg-red-500/80'
+                    : unmarked > 0
+                      ? 'bg-amber-500/80'
+                      : 'bg-blue-500/60'
 
-              return (
-                <Link
-                  key={cls.id}
-                  href={`/classes/${cls.id}`}
-                  className="group surface-card relative overflow-hidden rounded-2xl p-6 flex flex-col justify-between transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-500/40 active:scale-[0.99] touch-manipulation"
-                >
-                  {/* Subtle top signal line */}
-                  <span
-                    className={`absolute inset-x-0 top-0 h-[2px] ${topBarColor} opacity-70 group-hover:opacity-100 transition-opacity`}
-                  />
+                return (
+                  <Link
+                    key={cls.id}
+                    href={`/classes/${cls.id}`}
+                    className="group surface-card relative overflow-hidden rounded-2xl p-6 flex flex-col justify-between transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-500/40 active:scale-[0.99] touch-manipulation"
+                  >
+                    {/* Subtle top signal line */}
+                    <span
+                      className={`absolute inset-x-0 top-0 h-[2px] ${topBarColor} opacity-70 group-hover:opacity-100 transition-opacity`}
+                    />
 
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2 text-[11px] font-mono uppercase tracking-wider text-[var(--muted)] mb-1.5">
-                        {m.role === 'rep' ? (
-                          <span className="inline-flex items-center gap-1 text-blue-600 dark:text-blue-400">
-                            <Shield className="h-3 w-3" /> CR
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1">
-                            <GraduationCap className="h-3 w-3" /> Student
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2 text-[11px] font-mono uppercase tracking-wider text-[var(--muted)] mb-1.5">
+                          {m.role === 'rep' ? (
+                            <span className="inline-flex items-center gap-1 text-blue-600 dark:text-blue-400">
+                              <Shield className="h-3 w-3" /> CR
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1">
+                              <GraduationCap className="h-3 w-3" /> Student
+                            </span>
+                          )}
+                          <span>·</span>
+                          <span>Sem {cls.semester}</span>
+                          {m.batch && (
+                            <>
+                              <span>·</span>
+                              <span>{m.batch}</span>
+                            </>
+                          )}
+                        </div>
+
+                        <h2 className="text-xl font-semibold tracking-[-0.02em] truncate">
+                          {cls.name}
+                        </h2>
+                        <p className="text-xs text-[var(--muted)] mt-0.5 truncate">
+                          {cls.department ? `${cls.department} · ` : ''}
+                          {cls.academic_year}
+                        </p>
+                      </div>
+
+                      <div className="shrink-0 flex flex-col items-end gap-2">
+                        <ArrowUpRight className="h-4 w-4 text-[var(--muted)] group-hover:text-[var(--ink)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                      </div>
+                    </div>
+
+                    <div className="mt-6 flex items-end justify-between gap-4">
+                      <div className="flex flex-col gap-1.5 text-xs">
+                        {unmarked > 0 && (
+                          <span className="inline-flex items-center gap-1.5 font-medium text-amber-600 dark:text-amber-400">
+                            <Clock className="h-3.5 w-3.5 shrink-0" />
+                            <span className="tabular">{unmarked}</span> unmarked today
                           </span>
                         )}
-                        <span>·</span>
-                        <span>Sem {cls.semester}</span>
-                        {m.batch && (
-                          <>
-                            <span>·</span>
-                            <span>{m.batch}</span>
-                          </>
+
+                        {lowCount > 0 && (
+                          <span
+                            title={stat!.lowSubjects.join(', ')}
+                            className="inline-flex items-center gap-1.5 font-medium text-red-500 dark:text-red-400"
+                          >
+                            <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                            {lowCount === 1
+                              ? `${stat!.lowSubjects[0]} below 75%`
+                              : `${lowCount} subjects below 75%`}
+                          </span>
+                        )}
+
+                        {unmarked === 0 && lowCount === 0 && (
+                          <span className="text-[var(--muted)]">
+                            {pct !== null
+                              ? `${stat!.present} of ${stat!.total} lectures attended`
+                              : 'No attendance marked yet'}
+                          </span>
                         )}
                       </div>
 
-                      <h2 className="text-xl font-semibold tracking-[-0.02em] truncate">
-                        {cls.name}
-                      </h2>
-                      <p className="text-xs text-[var(--muted)] mt-0.5 truncate">
-                        {cls.department ? `${cls.department} · ` : ''}
-                        {cls.academic_year}
-                      </p>
-                    </div>
-
-                    <div className="shrink-0 flex flex-col items-end gap-2">
-                      <ArrowUpRight className="h-4 w-4 text-[var(--muted)] group-hover:text-[var(--ink)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-                    </div>
-                  </div>
-
-                  <div className="mt-6 flex items-end justify-between gap-4">
-                    <div className="flex flex-col gap-1.5 text-xs">
-                      {unmarked > 0 && (
-                        <span className="inline-flex items-center gap-1.5 font-medium text-amber-600 dark:text-amber-400">
-                          <Clock className="h-3.5 w-3.5 shrink-0" />
-                          <span className="tabular">{unmarked}</span> unmarked today
-                        </span>
-                      )}
-
-                      {lowCount > 0 && (
-                        <span
-                          title={stat!.lowSubjects.join(', ')}
-                          className="inline-flex items-center gap-1.5 font-medium text-red-500 dark:text-red-400"
-                        >
-                          <AlertCircle className="h-3.5 w-3.5 shrink-0" />
-                          {lowCount === 1
-                            ? `${stat!.lowSubjects[0]} below 75%`
-                            : `${lowCount} subjects below 75%`}
-                        </span>
-                      )}
-
-                      {unmarked === 0 && lowCount === 0 && (
-                        <span className="text-[var(--muted)]">
-                          {pct !== null
-                            ? `${stat!.present} of ${stat!.total} lectures attended`
-                            : 'No attendance marked yet'}
-                        </span>
+                      {pct !== null && (
+                        <div className="tabular shrink-0">
+                          <ProgressRing
+                            percentage={pct}
+                            size={58}
+                            strokeWidth={5}
+                          />
+                        </div>
                       )}
                     </div>
 
-                    {pct !== null && (
-                      <div className="tabular shrink-0">
-                        <ProgressRing
-                          percentage={pct}
-                          size={58}
-                          strokeWidth={5}
-                        />
+                    {cls.invite_code && (
+                      <div className="mt-5 pt-3.5 border-t border-[var(--line)] flex items-center justify-between">
+                        <span className="text-[11px] uppercase tracking-wider font-mono text-[var(--muted)]">
+                          Invite code
+                        </span>
+                        <code className="text-xs font-mono font-semibold tracking-[0.2em] px-2 py-0.5 rounded bg-black/5 dark:bg-white/5">
+                          {cls.invite_code}
+                        </code>
                       </div>
                     )}
-                  </div>
+                  </Link>
+                )
+              })}
+            </div>
 
-                  {cls.invite_code && (
-                    <div className="mt-5 pt-3.5 border-t border-[var(--line)] flex items-center justify-between">
-                      <span className="text-[11px] uppercase tracking-wider font-mono text-[var(--muted)]">
-                        Invite code
-                      </span>
-                      <code className="text-xs font-mono font-semibold tracking-[0.2em] px-2 py-0.5 rounded bg-black/5 dark:bg-white/5">
-                        {cls.invite_code}
-                      </code>
-                    </div>
-                  )}
-                </Link>
-              )
-            })}
-          </div>
+            <p className="mt-10 text-center text-[11px] font-mono text-[var(--muted)] tracking-wide">
+              Grouped subject averages update in real time as you mark attendance.
+            </p>
+          </>
         ) : (
           <ClassOnboarding isAdmin={false} />
         )}
-
-        <p className="mt-10 text-center text-[11px] font-mono text-[var(--muted)] tracking-wide">
-          {hasClasses
-            ? 'Grouped subject averages update in real time as you mark attendance.'
-            : 'Ask your CR for your class invite code to join.'}
-        </p>
       </main>
     </div>
   )
