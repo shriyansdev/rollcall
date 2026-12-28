@@ -61,7 +61,7 @@ function getCurrentWeekDatesIST(todayStr: string) {
   })
 }
 
-type DayStatus = 'done' | 'pending' | 'empty'
+type DayStatus = 'done' | 'pending' | 'upcoming' | 'empty'
 
 export default async function DashboardPage() {
   const supabase = await createClient()
@@ -291,7 +291,7 @@ export default async function DashboardPage() {
             </h1>
             <p className="text-sm text-[var(--muted)] mt-1.5">
               {hasClasses
-                ? 'Select a class to mark today’s lectures or check your 75% standing.'
+                ? `Open ${primaryClass?.name || 'your class'} to mark today’s lectures or check your 75% standing.`
                 : isAdmin
                   ? `Signed in as ${user.email}. Join a class below or open Admin.`
                   : `Signed in as ${user.email}.`}
@@ -308,7 +308,7 @@ export default async function DashboardPage() {
 
         {hasClasses ? (
           <>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-stretch">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
               {memberships.map((m: any) => {
                 const cls = Array.isArray(m.classes) ? m.classes[0] : m.classes
                 if (!cls) return null
@@ -329,7 +329,7 @@ export default async function DashboardPage() {
                   <Link
                     key={cls.id}
                     href={`/classes/${cls.id}`}
-                    className="group surface-card relative overflow-hidden rounded-2xl p-6 flex flex-col justify-between transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-500/40 active:scale-[0.99] touch-manipulation"
+                    className="lg:col-span-7 group surface-card relative overflow-hidden rounded-2xl p-6 sm:p-7 flex flex-col justify-between transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-500/40 active:scale-[0.99] touch-manipulation"
                   >
                     {/* Subtle top signal line */}
                     <span
@@ -358,7 +358,7 @@ export default async function DashboardPage() {
                           )}
                         </div>
 
-                        <h2 className="text-xl font-semibold tracking-[-0.02em] truncate">
+                        <h2 className="text-2xl font-semibold tracking-[-0.02em] truncate">
                           {cls.name}
                         </h2>
                         <p className="text-xs text-[var(--muted)] mt-0.5 truncate">
@@ -372,7 +372,7 @@ export default async function DashboardPage() {
                       </div>
                     </div>
 
-                    <div className="mt-6 flex items-end justify-between gap-4">
+                    <div className="mt-7 flex items-end justify-between gap-4">
                       <div className="flex flex-col gap-1.5 text-xs">
                         {unmarked > 0 && (
                           <span className="inline-flex items-center gap-1.5 font-medium text-amber-600 dark:text-amber-400">
@@ -414,7 +414,7 @@ export default async function DashboardPage() {
                     </div>
 
                     {cls.invite_code && (
-                      <div className="mt-5 pt-3.5 border-t border-[var(--line)] flex items-center justify-between">
+                      <div className="mt-6 pt-3.5 border-t border-[var(--line)] flex items-center justify-between">
                         <span className="text-[11px] uppercase tracking-wider font-mono text-[var(--muted)]">
                           Invite code
                         </span>
@@ -427,9 +427,9 @@ export default async function DashboardPage() {
                 )
               })}
 
-              {/* Option 3: This Week's Progress (Mon–Sat) */}
+              {/* This Week's Progress (Mon–Sat) */}
               {primaryClass && (
-                <div className="surface-card rounded-2xl p-6 flex flex-col justify-between">
+                <div className="lg:col-span-5 surface-card rounded-2xl p-6 sm:p-7 flex flex-col justify-between">
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-5">
                       <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--muted)]">
@@ -444,28 +444,22 @@ export default async function DashboardPage() {
                       {weekDays.map((day) => {
                         const counts = dayCounts.get(day.dateStr)
                         let status: DayStatus = 'empty'
-                        if (counts && counts.total > 0) {
+
+                        if (day.isFuture) {
+                          status = 'upcoming'
+                        } else if (counts && counts.total > 0) {
                           status =
                             counts.marked >= counts.total ? 'done' : 'pending'
                         }
 
                         const boxClasses = day.isToday
                           ? 'border-blue-500/50 bg-blue-500/5'
-                          : 'border-[var(--line)] bg-black/[0.02] dark:bg-white/[0.02]'
+                          : day.isFuture
+                            ? 'border-[var(--line)]/70 bg-black/[0.01] dark:bg-white/[0.01] opacity-65 cursor-default'
+                            : 'border-[var(--line)] bg-black/[0.02] dark:bg-white/[0.02]'
 
-                        return (
-                          <Link
-                            key={day.dateStr}
-                            href={`/classes/${primaryClass.id}/attendance?date=${day.dateStr}`}
-                            title={
-                              status === 'done'
-                                ? `${day.label} ${day.dayNum}: All marked (${counts!.marked}/${counts!.total})`
-                                : status === 'pending'
-                                  ? `${day.label} ${day.dayNum}: ${counts!.marked}/${counts!.total} marked`
-                                  : `${day.label} ${day.dayNum}: No lectures recorded`
-                            }
-                            className={`rounded-xl border px-1.5 py-3 flex flex-col items-center gap-2 transition-all hover:border-blue-500/40 active:scale-[0.97] touch-manipulation ${boxClasses}`}
-                          >
+                        const content = (
+                          <>
                             <span
                               className={`font-mono text-[10px] uppercase ${
                                 day.isToday
@@ -493,13 +487,46 @@ export default async function DashboardPage() {
                                 –
                               </span>
                             )}
+                          </>
+                        )
+
+                        const title =
+                          status === 'done'
+                            ? `${day.label} ${day.dayNum}: All marked (${counts!.marked}/${counts!.total})`
+                            : status === 'pending'
+                              ? `${day.label} ${day.dayNum}: ${counts!.marked}/${counts!.total} marked`
+                              : status === 'upcoming'
+                                ? `${day.label} ${day.dayNum}: Upcoming`
+                                : `${day.label} ${day.dayNum}: No lectures recorded`
+
+                        if (day.isFuture) {
+                          return (
+                            <div
+                              key={day.dateStr}
+                              aria-disabled="true"
+                              title={title}
+                              className={`rounded-xl border px-1.5 py-3.5 flex flex-col items-center gap-2 ${boxClasses}`}
+                            >
+                              {content}
+                            </div>
+                          )
+                        }
+
+                        return (
+                          <Link
+                            key={day.dateStr}
+                            href={`/classes/${primaryClass.id}/attendance?date=${day.dateStr}`}
+                            title={title}
+                            className={`rounded-xl border px-1.5 py-3.5 flex flex-col items-center gap-2 transition-all hover:border-blue-500/40 active:scale-[0.97] touch-manipulation ${boxClasses}`}
+                          >
+                            {content}
                           </Link>
                         )
                       })}
                     </div>
                   </div>
 
-                  <div className="mt-5 pt-3.5 border-t border-[var(--line)] flex items-center justify-between gap-2 text-[11px] font-mono text-[var(--muted)]">
+                  <div className="mt-6 pt-3.5 border-t border-[var(--line)] flex items-center justify-between gap-2 text-[11px] font-mono text-[var(--muted)]">
                     <span className="inline-flex items-center gap-1.5">
                       <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
                       Marked
@@ -510,7 +537,7 @@ export default async function DashboardPage() {
                     </span>
                     <span className="inline-flex items-center gap-1.5">
                       <span className="text-[var(--muted)]/60">–</span>
-                      No lectures
+                      Upcoming / none
                     </span>
                   </div>
                 </div>
