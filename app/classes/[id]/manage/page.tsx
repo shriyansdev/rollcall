@@ -71,38 +71,45 @@ export default async function ManageClassPage({
   if (!cls) redirect('/dashboard')
 
   // Fetch subjects, all timetable slots, and pending student change requests
-  const [{ data: subjects }, { data: slots }, { data: pendingRows }] =
-    await Promise.all([
-      supabase
-        .from('subjects')
-        .select('id, name, short_name, type')
-        .eq('class_id', classId)
-        .order('name'),
-      supabase
-        .from('timetable_slots')
-        .select(
-          'id, subject_id, day_of_week, start_time, end_time, room, batch, subjects ( name, short_name, type )'
-        )
-        .eq('class_id', classId),
-      supabase
-        .from('change_requests')
-        .select(`
-          id,
-          type,
-          lecture_date,
-          start_time,
-          end_time,
-          room,
-          batch,
-          note,
-          profiles:requested_by ( full_name, email ),
-          subjects ( name, short_name ),
-          lectures ( start_time, end_time, room, batch, subjects ( name, short_name ) )
-        `)
-        .eq('class_id', classId)
-        .eq('status', 'pending')
-        .order('created_at', { ascending: false }),
-    ])
+  const [
+    { data: subjects },
+    { data: slots },
+    { data: pendingRows, error: pendingError },
+  ] = await Promise.all([
+    supabase
+      .from('subjects')
+      .select('id, name, short_name, type')
+      .eq('class_id', classId)
+      .order('name'),
+    supabase
+      .from('timetable_slots')
+      .select(
+        'id, subject_id, day_of_week, start_time, end_time, room, batch, subjects ( name, short_name, type )'
+      )
+      .eq('class_id', classId),
+    supabase
+      .from('change_requests')
+      .select(`
+        id,
+        type,
+        lecture_date,
+        start_time,
+        end_time,
+        room,
+        batch,
+        note,
+        profiles:requested_by ( full_name ),
+        subjects ( name, short_name ),
+        lectures ( start_time, end_time, room, batch, subjects ( name, short_name ) )
+      `)
+      .eq('class_id', classId)
+      .eq('status', 'pending')
+      .order('created_at', { ascending: false }),
+  ])
+
+  if (pendingError) {
+    console.error('Failed to fetch pending requests:', pendingError.message)
+  }
 
   const normalizedSlots = (slots || []).map((s: any) => ({
     ...s,
@@ -123,8 +130,7 @@ export default async function ManageClassPage({
       return {
         id: r.id,
         type: r.type,
-        requesterName:
-          prof?.full_name?.trim() || prof?.email?.split('@')[0] || 'Student',
+        requesterName: prof?.full_name?.trim() || 'Student',
         subjectName:
           directSub?.short_name ||
           directSub?.name ||
