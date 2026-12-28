@@ -324,9 +324,10 @@ export function SuggestChangeButton({
         onClick={handleOpen}
         aria-label="Suggest a change"
         title="Suggest a change"
-        className="h-8 w-8 inline-flex items-center justify-center rounded-lg border border-[var(--line)] text-[var(--muted)] hover:text-[var(--ink)] hover:bg-black/5 dark:hover:bg-white/5 active:scale-[0.97] transition-all touch-manipulation cursor-pointer"
+        className="h-8 px-2.5 inline-flex items-center justify-center gap-1.5 rounded-lg border border-[var(--line)] text-xs font-medium text-[var(--muted)] hover:text-[var(--ink)] hover:bg-black/5 dark:hover:bg-white/5 active:scale-[0.97] transition-all touch-manipulation cursor-pointer whitespace-nowrap"
       >
-        <Flag className="h-3.5 w-3.5" />
+        <Flag className="h-3.5 w-3.5 shrink-0" />
+        <span>Suggest change</span>
       </button>
       {modal}
     </>
