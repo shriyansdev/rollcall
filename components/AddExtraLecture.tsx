@@ -13,6 +13,15 @@ type SubjectOption = {
   type: string
 }
 
+function normalizeBatch(raw: string | null | undefined): string | null {
+  const trimmed = raw?.trim()
+  if (!trimmed) return null
+  if (/^\d+$/.test(trimmed)) return `Batch ${trimmed}`
+  const match = /^batch\s*(\d+)$/i.exec(trimmed)
+  if (match) return `Batch ${match[1]}`
+  return trimmed
+}
+
 export function AddExtraLecture({
   classId,
   selectedDate,
@@ -55,7 +64,7 @@ export function AddExtraLecture({
       startTime,
       endTime,
       room: room.trim() || null,
-      batch: batch.trim() || null,
+      batch: normalizeBatch(batch),
     })
     setLoading(false)
 
@@ -173,7 +182,7 @@ export function AddExtraLecture({
           <span className="text-zinc-500 dark:text-zinc-400">Batch (optional)</span>
           <input
             type="text"
-            placeholder="e.g. A1 (blank for all)"
+            placeholder="e.g. 1 or Batch 1 (blank for all)"
             value={batch}
             onChange={(e) => setBatch(e.target.value)}
             className="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 bg-transparent px-3 py-2 text-xs outline-none focus:border-zinc-500"

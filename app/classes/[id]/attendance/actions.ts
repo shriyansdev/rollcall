@@ -12,6 +12,15 @@ function getTodayIST() {
   }).format(new Date())
 }
 
+function normalizeBatch(raw: string | null | undefined): string | null {
+  const trimmed = raw?.trim()
+  if (!trimmed) return null
+  if (/^\d+$/.test(trimmed)) return `Batch ${trimmed}`
+  const match = /^batch\s*(\d+)$/i.exec(trimmed)
+  if (match) return `Batch ${match[1]}`
+  return trimmed
+}
+
 export async function markAttendance(
   classId: string,
   lectureId: string,
@@ -244,7 +253,12 @@ export async function addExtraLecture(
     return { error: 'Only CRs can add extra lectures.' }
   }
 
-  if (!input.subjectId || !input.lectureDate || !input.startTime || !input.endTime) {
+  if (
+    !input.subjectId ||
+    !input.lectureDate ||
+    !input.startTime ||
+    !input.endTime
+  ) {
     return { error: 'Subject, date, start time, and end time are required.' }
   }
 
@@ -255,7 +269,7 @@ export async function addExtraLecture(
     start_time: input.startTime,
     end_time: input.endTime,
     room: input.room?.trim() || null,
-    batch: input.batch?.trim() || null,
+    batch: normalizeBatch(input.batch),
     is_cancelled: false,
   })
 
