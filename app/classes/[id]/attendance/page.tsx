@@ -160,59 +160,57 @@ export default async function AttendancePage({
   }
 
   return (
-    <div className=" min-h-screen text-zinc-900 dark:text-zinc-100">
-      <header className="sticky top-0 z-30 bg-white/80 dark:bg-zinc-900/80 backdrop-blur-md border-b border-zinc-200/80 dark:border-zinc-800/80">
-        <div className="max-w-4xl mx-auto px-4 h-14 flex items-center justify-between">
+    <div className="min-h-screen flex flex-col">
+      <header className="sticky top-0 z-30 backdrop-blur-xl bg-[var(--canvas)]/75 border-b border-[var(--line)]">
+        <div className="max-w-4xl mx-auto px-5 h-14 flex items-center justify-between">
           <Link
             href={`/classes/${classId}`}
-            className="inline-flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white active:scale-[0.97] active:opacity-75 transition-all touch-manipulation"
+            className="inline-flex items-center gap-2 text-xs font-medium text-[var(--muted)] hover:text-[var(--ink)] active:scale-[0.97] transition-all touch-manipulation"
           >
-            <ArrowLeft className="h-4 w-4" />
-            Back to {cls.name}
+            <ArrowLeft className="h-3.5 w-3.5" />
+            {cls.name}
           </Link>
           <ThemeToggle />
         </div>
       </header>
 
-      <main className="max-w-4xl mx-auto px-4 py-8">
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-          <div>
-            <div className="flex items-center gap-2.5">
-              <h1 className="text-2xl font-semibold tracking-tight">
-                Attendance
-              </h1>
-              <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-1 rounded-md bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">
-                {isRep ? (
-                  <>
-                    <Shield className="h-3 w-3" /> CR
-                  </>
-                ) : (
-                  <>
-                    <GraduationCap className="h-3 w-3" /> Student
-                  </>
-                )}
+      <main className="max-w-4xl w-full mx-auto px-5 py-9 flex-1">
+        <div className="pb-6 mb-7 border-b border-[var(--line)]">
+          <div className="flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.12em] text-[var(--muted)] mb-2">
+            {isRep ? (
+              <span className="inline-flex items-center gap-1 text-blue-600 dark:text-blue-400">
+                <Shield className="h-3 w-3" /> CR
               </span>
-            </div>
-            <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1">
-              {cls.name}
+            ) : (
+              <span className="inline-flex items-center gap-1">
+                <GraduationCap className="h-3 w-3" /> Student
+              </span>
+            )}
+            <span>·</span>
+            <span>{cls.name}</span>
+            <span>·</span>
+            <span>
               {membership.batch
-                ? ` · ${membership.batch}`
+                ? membership.batch
                 : needsBatch
-                ? ' · Batch not selected'
-                : ' · All batches'}
-            </p>
+                  ? 'Batch not selected'
+                  : 'All batches'}
+            </span>
           </div>
+          <h1 className="text-3xl font-semibold tracking-[-0.03em]">
+            Attendance
+          </h1>
         </div>
 
         {needsBatch ? (
-          <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-8 text-center space-y-4">
+          <div className="surface-card rounded-2xl p-8 text-center space-y-4">
             <div className="space-y-1">
-              <h2 className="text-lg font-semibold tracking-tight">
+              <h2 className="text-lg font-semibold tracking-[-0.02em]">
                 Select your lab batch first
               </h2>
-              <p className="text-sm text-zinc-500 dark:text-zinc-400">
-                You need to choose your batch before marking attendance so only
-                your labs and tutorials are counted.
+              <p className="text-sm text-[var(--muted)]">
+                Choose your batch before marking attendance so only your labs
+                and tutorials are counted.
               </p>
             </div>
             <div className="flex justify-center">

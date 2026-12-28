@@ -62,20 +62,22 @@ export default async function AdminPage() {
     }
   })
 
+  const totalMembers = (members || []).length
+
   return (
-    <div className="min-h-screen text-zinc-900 dark:text-zinc-100">
-      <header className="sticky top-0 z-30 bg-white/80 dark:bg-zinc-900/80 backdrop-blur-md border-b border-zinc-200/80 dark:border-zinc-800/80">
-        <div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between">
+    <div className="min-h-screen flex flex-col">
+      <header className="sticky top-0 z-30 backdrop-blur-xl bg-[var(--canvas)]/75 border-b border-[var(--line)]">
+        <div className="max-w-5xl mx-auto px-5 h-14 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Link
               href="/dashboard"
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white border border-zinc-200 dark:border-zinc-800 rounded-lg px-2.5 py-1.5 hover:bg-zinc-50 dark:hover:bg-zinc-800 active:scale-[0.97] active:bg-zinc-200 dark:active:bg-zinc-700 transition-all touch-manipulation"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--muted)] hover:text-[var(--ink)] border border-[var(--line)] rounded-lg px-2.5 py-1.5 hover:bg-black/5 dark:hover:bg-white/5 active:scale-[0.97] transition-all touch-manipulation"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               Dashboard
             </Link>
-            <div className="flex items-center gap-1.5 font-semibold tracking-tight text-sm">
-              <Shield className="h-4 w-4 text-zinc-500" />
+            <div className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-blue-600 dark:text-blue-400">
+              <Shield className="h-3.5 w-3.5" />
               Admin
             </div>
           </div>
@@ -84,12 +86,22 @@ export default async function AdminPage() {
         </div>
       </header>
 
-      <main className="max-w-5xl mx-auto px-4 py-8">
-        <div className="mb-6">
-          <h1 className="text-2xl font-semibold tracking-tight">Admin panel</h1>
-          <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1">
-            Create classes, view joined students, and assign or remove CR access.
-          </p>
+      <main className="max-w-5xl w-full mx-auto px-5 py-9 flex-1 space-y-7">
+        {/* Editorial Header */}
+        <div className="flex flex-wrap items-end justify-between gap-4 pb-6 border-b border-[var(--line)]">
+          <div>
+            <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--muted)] mb-2 tabular">
+              {adminClasses.length}{' '}
+              {adminClasses.length === 1 ? 'class' : 'classes'} · {totalMembers}{' '}
+              {totalMembers === 1 ? 'member' : 'members'}
+            </p>
+            <h1 className="text-3xl font-semibold tracking-[-0.03em]">
+              Admin panel
+            </h1>
+            <p className="text-sm text-[var(--muted)] mt-1">
+              Create classes, view joined students, and assign or remove CR access.
+            </p>
+          </div>
         </div>
 
         <AdminPanel classes={adminClasses} />

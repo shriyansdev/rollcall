@@ -40,8 +40,8 @@ export function LeaderboardToggle({
       onClick={handleToggle}
       className={`inline-flex items-center gap-2 text-xs font-medium px-3.5 py-2 rounded-xl border transition-all touch-manipulation active:scale-[0.96] cursor-pointer disabled:opacity-60 ${
         optIn
-          ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 active:bg-emerald-100 dark:active:bg-emerald-900/60'
-          : 'bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 active:bg-zinc-100 dark:active:bg-zinc-800'
+          ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/15'
+          : 'surface-card text-[var(--muted)] hover:text-[var(--ink)] hover:border-blue-500/40'
       }`}
     >
       {saving ? (
@@ -51,7 +51,12 @@ export function LeaderboardToggle({
       ) : (
         <EyeOff className="h-3.5 w-3.5" />
       )}
-      {optIn ? 'Visible on leaderboard' : 'Hidden from leaderboard (Join)'}
+      {optIn ? 'Visible on leaderboard' : 'Hidden from leaderboard'}
+      {!optIn && (
+        <span className="font-mono text-[10px] uppercase tracking-wider text-blue-600 dark:text-blue-400">
+          · Join
+        </span>
+      )}
     </button>
   )
 }

@@ -87,7 +87,7 @@ export function AddExtraLecture({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="inline-flex items-center gap-1.5 text-xs font-medium px-3.5 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 hover:border-zinc-400 dark:hover:border-zinc-500 active:scale-[0.96] transition-all touch-manipulation cursor-pointer"
+        className="surface-card inline-flex items-center gap-1.5 text-xs font-medium px-3.5 py-2 rounded-xl text-[var(--muted)] hover:text-[var(--ink)] hover:border-blue-500/40 active:scale-[0.96] transition-all touch-manipulation cursor-pointer"
       >
         <Plus className="h-3.5 w-3.5" />
         Add extra lecture
@@ -98,32 +98,42 @@ export function AddExtraLecture({
   return (
     <form
       onSubmit={handleSubmit}
-      className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 space-y-4"
+      className="surface-card relative overflow-hidden rounded-2xl p-5 sm:p-6 space-y-5 w-full"
     >
-      <div className="flex items-center justify-between">
+      <span className="absolute inset-x-0 top-0 h-[2px] bg-blue-500/70" />
+
+      <div className="flex items-start justify-between gap-4 pb-4 border-b border-[var(--line)]">
         <div>
-          <h3 className="text-sm font-semibold">Add one-off extra lecture</h3>
-          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-            Applies only to the selected date and will not repeat next week.
+          <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--muted)] mb-1">
+            One-off override
+          </p>
+          <h3 className="text-base font-semibold tracking-[-0.02em]">
+            Add extra lecture
+          </h3>
+          <p className="text-xs text-[var(--muted)] mt-0.5">
+            Stays only on the selected date and will not repeat next week.
           </p>
         </div>
         <button
           type="button"
           onClick={() => setOpen(false)}
-          className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+          aria-label="Close extra lecture form"
+          className="p-1.5 rounded-lg border border-[var(--line)] text-[var(--muted)] hover:text-[var(--ink)] hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer"
         >
           <X className="h-4 w-4" />
         </button>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-        <label className="space-y-1 text-xs">
-          <span className="text-zinc-500 dark:text-zinc-400">Subject</span>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <label className="space-y-1.5 text-xs">
+          <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--muted)]">
+            Subject
+          </span>
           <select
             value={subjectId}
             onChange={(e) => setSubjectId(e.target.value)}
             required
-            className="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-xs outline-none focus:border-zinc-500"
+            className="w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 py-2.5 text-xs outline-none focus:border-blue-500/60 transition-colors"
           >
             {subjects.map((sub) => (
               <option key={sub.id} value={sub.id}>
@@ -133,75 +143,85 @@ export function AddExtraLecture({
           </select>
         </label>
 
-        <label className="space-y-1 text-xs">
-          <span className="text-zinc-500 dark:text-zinc-400">Date</span>
+        <label className="space-y-1.5 text-xs">
+          <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--muted)]">
+            Date
+          </span>
           <input
             type="date"
             value={lectureDate}
             onChange={(e) => setLectureDate(e.target.value)}
             required
-            className="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 bg-transparent px-3 py-2 text-xs outline-none focus:border-zinc-500"
+            className="w-full rounded-xl border border-[var(--line)] bg-transparent px-3 py-2.5 text-xs font-mono tabular outline-none focus:border-blue-500/60 transition-colors"
           />
         </label>
 
-        <div className="grid grid-cols-2 gap-2">
-          <label className="space-y-1 text-xs">
-            <span className="text-zinc-500 dark:text-zinc-400">Start</span>
+        <div className="grid grid-cols-2 gap-2.5">
+          <label className="space-y-1.5 text-xs">
+            <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--muted)]">
+              Start
+            </span>
             <input
               type="time"
               value={startTime}
               onChange={(e) => setStartTime(e.target.value)}
               required
-              className="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 bg-transparent px-2.5 py-2 text-xs outline-none focus:border-zinc-500"
+              className="w-full rounded-xl border border-[var(--line)] bg-transparent px-2.5 py-2.5 text-xs font-mono tabular outline-none focus:border-blue-500/60 transition-colors"
             />
           </label>
-          <label className="space-y-1 text-xs">
-            <span className="text-zinc-500 dark:text-zinc-400">End</span>
+          <label className="space-y-1.5 text-xs">
+            <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--muted)]">
+              End
+            </span>
             <input
               type="time"
               value={endTime}
               onChange={(e) => setEndTime(e.target.value)}
               required
-              className="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 bg-transparent px-2.5 py-2 text-xs outline-none focus:border-zinc-500"
+              className="w-full rounded-xl border border-[var(--line)] bg-transparent px-2.5 py-2.5 text-xs font-mono tabular outline-none focus:border-blue-500/60 transition-colors"
             />
           </label>
         </div>
 
-        <label className="space-y-1 text-xs">
-          <span className="text-zinc-500 dark:text-zinc-400">Room (optional)</span>
+        <label className="space-y-1.5 text-xs">
+          <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--muted)]">
+            Room (optional)
+          </span>
           <input
             type="text"
             placeholder="e.g. 304"
             value={room}
             onChange={(e) => setRoom(e.target.value)}
-            className="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 bg-transparent px-3 py-2 text-xs outline-none focus:border-zinc-500"
+            className="w-full rounded-xl border border-[var(--line)] bg-transparent px-3 py-2.5 text-xs outline-none focus:border-blue-500/60 transition-colors"
           />
         </label>
 
-        <label className="space-y-1 text-xs">
-          <span className="text-zinc-500 dark:text-zinc-400">Batch (optional)</span>
+        <label className="space-y-1.5 text-xs">
+          <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--muted)]">
+            Batch (optional)
+          </span>
           <input
             type="text"
             placeholder="e.g. 1 or Batch 1 (blank for all)"
             value={batch}
             onChange={(e) => setBatch(e.target.value)}
-            className="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 bg-transparent px-3 py-2 text-xs outline-none focus:border-zinc-500"
+            className="w-full rounded-xl border border-[var(--line)] bg-transparent px-3 py-2.5 text-xs outline-none focus:border-blue-500/60 transition-colors"
           />
         </label>
       </div>
 
-      <div className="flex justify-end gap-2 pt-1">
+      <div className="flex items-center justify-end gap-2 pt-3 border-t border-[var(--line)]">
         <button
           type="button"
           onClick={() => setOpen(false)}
-          className="text-xs font-medium px-3.5 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 cursor-pointer"
+          className="text-xs font-medium px-3.5 py-2 rounded-xl border border-[var(--line)] text-[var(--muted)] hover:text-[var(--ink)] hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer"
         >
           Cancel
         </button>
         <button
           type="submit"
           disabled={loading}
-          className="inline-flex items-center gap-1.5 text-xs font-medium px-4 py-2 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:opacity-90 cursor-pointer disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 text-xs font-medium px-4 py-2 rounded-xl bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 hover:opacity-90 active:scale-[0.97] transition-all cursor-pointer disabled:opacity-50"
         >
           {loading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
           Save extra lecture

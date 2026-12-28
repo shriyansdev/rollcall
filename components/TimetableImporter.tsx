@@ -100,44 +100,48 @@ export function TimetableImporter({ classId }: { classId: string }) {
   }
 
   return (
-    <section className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl overflow-hidden mb-6">
+    <section className="surface-card rounded-2xl overflow-hidden mb-6">
       <button
         type="button"
         onClick={() => setIsOpen((v) => !v)}
-        className="w-full px-6 py-4 flex items-center justify-between gap-3 text-left hover:bg-zinc-50 dark:hover:bg-zinc-800/50 active:bg-zinc-100 dark:active:bg-zinc-800 transition-colors touch-manipulation cursor-pointer"
+        className="w-full px-5 py-4 flex items-center justify-between gap-3 text-left hover:bg-black/[0.015] dark:hover:bg-white/[0.02] transition-colors touch-manipulation cursor-pointer"
       >
-        <div className="flex items-center gap-2">
-          <Sparkles className="h-4.5 w-4.5 text-zinc-500"/>
-          <h2 className="text-base font-semibold">
+        <div className="flex items-center gap-2.5">
+          <Sparkles className="h-4 w-4 text-blue-600 dark:text-blue-400"/>
+          <h2 className="text-sm font-semibold tracking-[-0.01em]">
             Quick import from screenshot
           </h2>
+          <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--muted)]">
+            AI JSON
+          </span>
         </div>
         {isOpen ? (
-          <ChevronUp className="h-4 w-4 text-zinc-400 shrink-0"/>
+          <ChevronUp className="h-4 w-4 text-[var(--muted)] shrink-0"/>
         ) : (
-          <ChevronDown className="h-4 w-4 text-zinc-400 shrink-0"/>
+          <ChevronDown className="h-4 w-4 text-[var(--muted)] shrink-0"/>
         )}
       </button>
 
       {isOpen && (
-        <div className="px-6 pb-6 pt-2 border-t border-zinc-100 dark:border-zinc-800">
-          <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              1. Copy the prompt and paste it with a screenshot of your class
-              timetable into Gemini. 2. Paste the returned JSON below to preview
-              &amp; verify before saving.
+        <div className="px-5 pb-5 pt-4 border-t border-[var(--line)] space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-xs text-[var(--muted)] leading-relaxed">
+              <span className="font-mono text-[11px] text-[var(--ink)]">01</span>{' '}
+              Copy the prompt and attach a screenshot of your timetable in Gemini.{' '}
+              <span className="font-mono text-[11px] text-[var(--ink)]">02</span>{' '}
+              Paste the JSON below to preview before saving.
             </p>
             <button
               type="button"
               onClick={copyPrompt}
-              className="inline-flex items-center gap-1.5 text-xs font-medium border border-zinc-200 dark:border-zinc-700 rounded-lg px-3 py-1.5 hover:bg-zinc-50 dark:hover:bg-zinc-800 active:scale-[0.96] active:bg-zinc-100 dark:active:bg-zinc-800 transition-all touch-manipulation cursor-pointer shrink-0"
+              className="inline-flex items-center gap-1.5 text-xs font-medium border border-[var(--line)] bg-black/[0.02] dark:bg-white/[0.03] rounded-xl px-3 py-1.5 hover:border-blue-500/40 active:scale-[0.96] transition-all touch-manipulation cursor-pointer shrink-0"
             >
               {copied ? (
                 <Check className="h-3.5 w-3.5 text-emerald-500"/>
               ) : (
-                <Copy className="h-3.5 w-3.5"/>
+                <Copy className="h-3.5 w-3.5 text-[var(--muted)]"/>
               )}
-              {copied ? 'Prompt copied!' : 'Copy AI prompt'}
+              {copied ? 'Prompt copied' : 'Copy AI prompt'}
             </button>
           </div>
 
@@ -146,37 +150,41 @@ export function TimetableImporter({ classId }: { classId: string }) {
             value={rawJson}
             onChange={(e) => setRawJson(e.target.value)}
             placeholder='Paste JSON array here, e.g. [{"subject":"BEE","type":"lecture","day_of_week":1,"start_time":"08:30","end_time":"09:30","room":"522","batch":null}]'
-            className="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-transparent p-3 text-xs font-mono outline-none focus:border-zinc-900 dark:focus:border-zinc-400"
+            className="w-full rounded-xl border border-[var(--line)] bg-black/[0.02] dark:bg-white/[0.02] p-3 text-xs font-mono outline-none focus:border-blue-500/60 transition-colors"
           />
 
-          <div className="flex items-center gap-3 mt-3">
+          <div className="flex flex-wrap items-center gap-3">
             <button
               type="button"
               onClick={handlePreview}
               disabled={!rawJson.trim()}
-              className="inline-flex items-center gap-1.5 text-xs font-medium bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 px-3.5 py-2 rounded-lg hover:bg-zinc-800 dark:hover:bg-zinc-200 active:scale-[0.97] active:opacity-90 transition-all touch-manipulation disabled:opacity-50 cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-xs font-medium bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 px-3.5 py-2 rounded-xl hover:opacity-90 active:scale-[0.97] transition-all touch-manipulation disabled:opacity-45 cursor-pointer"
             >
               Preview slots
             </button>
-            {error && <span className="text-xs text-red-500">{error}</span>}
+            {error && (
+              <span className="text-xs text-red-500 dark:text-red-400">
+                {error}
+              </span>
+            )}
             {savedMsg && (
-              <span className="text-xs text-emerald-600 dark:text-emerald-400">
+              <span className="text-xs text-emerald-600 dark:text-emerald-400 font-mono">
                 {savedMsg}
               </span>
             )}
           </div>
 
           {preview.length > 0 && (
-            <div className="mt-5 pt-4 border-t border-zinc-100 dark:border-zinc-800">
-              <div className="flex items-center justify-between mb-3">
-                <span className="text-xs font-semibold">
-                  Review {preview.length} extracted slots before saving
+            <div className="pt-4 border-t border-[var(--line)] space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-[var(--muted)] tabular">
+                  Review {preview.length} extracted slots
                 </span>
                 <button
                   type="button"
                   onClick={handleSave}
                   disabled={saving}
-                  className="inline-flex items-center gap-1.5 text-xs font-medium bg-emerald-600 text-white px-3.5 py-1.5 rounded-lg hover:bg-emerald-500 active:scale-[0.97] active:bg-emerald-700 transition-all touch-manipulation disabled:opacity-60 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 text-xs font-medium bg-emerald-600 text-white px-3.5 py-1.5 rounded-xl hover:bg-emerald-500 active:scale-[0.97] transition-all touch-manipulation disabled:opacity-60 cursor-pointer"
                 >
                   {saving ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin"/>
@@ -187,37 +195,48 @@ export function TimetableImporter({ classId }: { classId: string }) {
                 </button>
               </div>
 
-              <div className="overflow-x-auto">
+              <div className="overflow-x-auto rounded-xl border border-[var(--line)]">
                 <table className="w-full text-xs text-left">
-                  <thead className="text-zinc-500 border-b border-zinc-100 dark:border-zinc-800">
+                  <thead className="font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--muted)] bg-black/[0.02] dark:bg-white/[0.025] border-b border-[var(--line)]">
                     <tr>
-                      <th className="py-2 pr-3">Day</th>
-                      <th className="py-2 pr-3">Time</th>
-                      <th className="py-2 pr-3">Subject</th>
-                      <th className="py-2 pr-3">Type</th>
-                      <th className="py-2 pr-3">Room</th>
-                      <th className="py-2 pr-3">Batch</th>
-                      <th className="py-2"></th>
+                      <th className="py-2.5 px-3">Day</th>
+                      <th className="py-2.5 px-3">Time</th>
+                      <th className="py-2.5 px-3">Subject</th>
+                      <th className="py-2.5 px-3">Type</th>
+                      <th className="py-2.5 px-3">Room</th>
+                      <th className="py-2.5 px-3">Batch</th>
+                      <th className="py-2.5 px-2"></th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
+                  <tbody className="divide-y divide-[var(--line)]">
                     {preview.map((row, idx) => (
-                      <tr key={idx}>
-                        <td className="py-2 pr-3">
+                      <tr
+                        key={idx}
+                        className="hover:bg-black/[0.015] dark:hover:bg-white/[0.02]"
+                      >
+                        <td className="py-2 px-3 font-mono">
                           {DAY_NAMES[row.day_of_week] || row.day_of_week}
                         </td>
-                        <td className="py-2 pr-3">
+                        <td className="py-2 px-3 font-mono tabular text-[var(--muted)]">
                           {row.start_time} – {row.end_time}
                         </td>
-                        <td className="py-2 pr-3 font-medium">{row.subject}</td>
-                        <td className="py-2 pr-3 capitalize">{row.type}</td>
-                        <td className="py-2 pr-3">{row.room || '—'}</td>
-                        <td className="py-2 pr-3">{row.batch || 'All'}</td>
-                        <td className="py-2 text-right">
+                        <td className="py-2 px-3 font-semibold">
+                          {row.subject}
+                        </td>
+                        <td className="py-2 px-3 font-mono text-[11px] uppercase text-[var(--muted)]">
+                          {row.type}
+                        </td>
+                        <td className="py-2 px-3 font-mono tabular">
+                          {row.room || '—'}
+                        </td>
+                        <td className="py-2 px-3 font-mono text-[11px] text-blue-600 dark:text-blue-400">
+                          {row.batch || 'All'}
+                        </td>
+                        <td className="py-2 px-2 text-right">
                           <button
                             type="button"
                             onClick={() => removeRow(idx)}
-                            className="p-1.5 rounded-md text-zinc-400 hover:text-red-500 active:scale-[0.9] active:bg-red-50 dark:active:bg-red-950/40 transition-all touch-manipulation cursor-pointer"
+                            className="p-1.5 rounded-lg text-[var(--muted)] hover:text-red-500 hover:bg-red-500/10 active:scale-[0.9] transition-all touch-manipulation cursor-pointer"
                           >
                             <Trash2 className="h-3.5 w-3.5"/>
                           </button>

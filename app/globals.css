@@ -2,9 +2,65 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+@theme inline {
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+:root {
+  --canvas: #f8f8f6;
+  --surface: #ffffff;
+  --ink: #0f1115;
+  --muted: #646a76;
+  --line: rgba(15, 17, 21, 0.08);
+  --dot: rgba(15, 17, 21, 0.055);
+  --signal: #1d4ed8;
+}
+
+.dark {
+  --canvas: #090b0f;
+  --surface: #11141b;
+  --ink: #eef0f4;
+  --muted: #8b92a1;
+  --line: rgba(255, 255, 255, 0.08);
+  --dot: rgba(255, 255, 255, 0.045);
+  --signal: #3b82f6;
+}
+
 @layer base {
+  html {
+    background-color: var(--canvas);
+    color: var(--ink);
+  }
+
+  body {
+    background-color: var(--canvas);
+    color: var(--ink);
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -15%, color-mix(in srgb, var(--signal) 12%, transparent), transparent 70%),
+      radial-gradient(var(--dot) 1px, transparent 1px);
+    background-size: 100% 100%, 22px 22px;
+    background-attachment: fixed;
+  }
+
   button,
   a {
     -webkit-tap-highlight-color: transparent;
   }
+
+  ::selection {
+    background-color: color-mix(in srgb, var(--signal) 22%, transparent);
+    color: var(--ink);
+  }
+}
+
+/* Reusable editorial surface & hairline helpers */
+.surface-card {
+  background-color: color-mix(in srgb, var(--surface) 88%, transparent);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(12px);
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
 }

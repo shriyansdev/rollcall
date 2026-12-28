@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Toaster } from "sonner";
 import "./globals.css";
@@ -14,8 +14,15 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "RollCall",
-  description: "Student-first attendance tracking platform",
+  title: "RollCall — Attendance Tracker",
+  description: "Fast, student-first attendance tracking built for Indian campuses.",
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f8f8f6" },
+    { media: "(prefers-color-scheme: dark)", color: "#090b0f" },
+  ],
 };
 
 export default function RootLayout({
@@ -42,9 +49,15 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="min-h-full flex flex-col bg-zinc-50 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-zinc-200/50 via-zinc-50 to-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:from-zinc-900 dark:via-zinc-950 dark:to-zinc-950 dark:text-zinc-100 antialiased">
+      <body className="min-h-screen flex flex-col font-sans antialiased">
         {children}
-        <Toaster position="bottom-center" richColors />
+        <Toaster
+          position="bottom-center"
+          richColors
+          toastOptions={{
+            className: "font-sans text-xs rounded-xl border border-zinc-200/80 dark:border-zinc-800/80",
+          }}
+        />
       </body>
     </html>
   );
