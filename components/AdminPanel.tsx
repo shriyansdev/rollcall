@@ -78,14 +78,21 @@ export function AdminPanel({ classes }: { classes: AdminClass[] }) {
   return (
     <div className="space-y-8">
       {/* Create Class Card */}
-      <section className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6">
-        <div className="flex items-center gap-2.5 mb-4">
-          <div className="h-9 w-9 rounded-lg bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center">
-            <PlusCircle className="h-4.5 w-4.5 text-zinc-700 dark:text-zinc-300" />
+      <section className="surface-card relative overflow-hidden rounded-2xl p-6">
+        <span className="absolute inset-x-0 top-0 h-[2px] bg-blue-500/70" />
+
+        <div className="flex items-start gap-3 mb-5 pb-4 border-b border-[var(--line)]">
+          <div className="h-9 w-9 rounded-xl border border-[var(--line)] bg-black/[0.02] dark:bg-white/[0.03] flex items-center justify-center shrink-0">
+            <PlusCircle className="h-4 w-4 text-[var(--muted)]" />
           </div>
           <div>
-            <h2 className="text-base font-semibold">Create a new class</h2>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
+            <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--muted)] mb-0.5">
+              01 · New class
+            </p>
+            <h2 className="text-base font-semibold tracking-[-0.02em]">
+              Create a new class
+            </h2>
+            <p className="text-xs text-[var(--muted)] mt-0.5">
               Generate an invite code to share with the class group.
             </p>
           </div>
@@ -100,20 +107,20 @@ export function AdminPanel({ classes }: { classes: AdminClass[] }) {
             type="text"
             required
             placeholder="College (e.g. VESIT)"
-            className="rounded-lg border border-zinc-200 dark:border-zinc-700 bg-transparent px-3 py-2 text-sm outline-none focus:border-zinc-900 dark:focus:border-zinc-400"
+            className="rounded-xl border border-[var(--line)] bg-transparent px-3 py-2 text-xs outline-none focus:border-blue-500/60 transition-colors"
           />
           <input
             name="className"
             type="text"
             required
             placeholder="Class (e.g. D10A)"
-            className="rounded-lg border border-zinc-200 dark:border-zinc-700 bg-transparent px-3 py-2 text-sm outline-none focus:border-zinc-900 dark:focus:border-zinc-400"
+            className="rounded-xl border border-[var(--line)] bg-transparent px-3 py-2 text-xs outline-none focus:border-blue-500/60 transition-colors"
           />
           <input
             name="department"
             type="text"
             placeholder="Dept (e.g. Comps)"
-            className="rounded-lg border border-zinc-200 dark:border-zinc-700 bg-transparent px-3 py-2 text-sm outline-none focus:border-zinc-900 dark:focus:border-zinc-400"
+            className="rounded-xl border border-[var(--line)] bg-transparent px-3 py-2 text-xs outline-none focus:border-blue-500/60 transition-colors"
           />
           <input
             name="semester"
@@ -122,36 +129,38 @@ export function AdminPanel({ classes }: { classes: AdminClass[] }) {
             max={8}
             defaultValue={4}
             placeholder="Sem"
-            className="rounded-lg border border-zinc-200 dark:border-zinc-700 bg-transparent px-3 py-2 text-sm outline-none focus:border-zinc-900 dark:focus:border-zinc-400"
+            className="rounded-xl border border-[var(--line)] bg-transparent px-3 py-2 text-xs font-mono tabular outline-none focus:border-blue-500/60 transition-colors"
           />
           <input
             name="academicYear"
             type="text"
             defaultValue="2026-27"
             placeholder="Year (e.g. 2026-27)"
-            className="rounded-lg border border-zinc-200 dark:border-zinc-700 bg-transparent px-3 py-2 text-sm outline-none focus:border-zinc-900 dark:focus:border-zinc-400"
+            className="rounded-xl border border-[var(--line)] bg-transparent px-3 py-2 text-xs font-mono tabular outline-none focus:border-blue-500/60 transition-colors"
           />
 
-          <div className="sm:col-span-2 lg:col-span-5 flex flex-wrap items-center gap-3 pt-1">
+          <div className="sm:col-span-2 lg:col-span-5 flex flex-wrap items-center gap-3 pt-2">
             <button
               type="submit"
               disabled={creating}
-              className="inline-flex items-center gap-2 text-xs font-medium bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 px-4 py-2 rounded-lg hover:bg-zinc-800 dark:hover:bg-zinc-200 active:scale-[0.97] active:opacity-90 disabled:opacity-60 transition-all touch-manipulation cursor-pointer"
+              className="inline-flex items-center gap-2 text-xs font-medium bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 px-4 py-2 rounded-xl hover:opacity-90 active:scale-[0.97] disabled:opacity-60 transition-all touch-manipulation cursor-pointer"
             >
               {creating && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               Create class
             </button>
 
             {createError && (
-              <p className="text-xs text-red-600 dark:text-red-400">
+              <p className="text-xs text-red-500 dark:text-red-400">
                 {createError}
               </p>
             )}
             {createdCode && (
-              <p className="text-xs text-emerald-600 dark:text-emerald-400 inline-flex items-center gap-1">
+              <p className="text-xs text-emerald-600 dark:text-emerald-400 inline-flex items-center gap-1.5">
                 <Check className="h-3.5 w-3.5" />
                 Created! Invite code:{' '}
-                <strong className="tracking-widest">{createdCode}</strong>
+                <code className="font-mono font-semibold tracking-[0.2em] px-1.5 py-0.5 rounded bg-emerald-500/10">
+                  {createdCode}
+                </code>
               </p>
             )}
           </div>
@@ -161,16 +170,24 @@ export function AdminPanel({ classes }: { classes: AdminClass[] }) {
       {/* All Classes & Members */}
       <section className="space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-zinc-700 dark:text-zinc-300">
-            All classes ({classes.length})
-          </h2>
+          <div className="flex items-center gap-2">
+            <span className="font-mono text-[11px] text-[var(--muted)]">
+              02
+            </span>
+            <h2 className="text-sm font-semibold tracking-[-0.01em]">
+              All classes
+            </h2>
+            <span className="font-mono text-[11px] text-[var(--muted)] tabular">
+              {classes.length}
+            </span>
+          </div>
           {roleError && (
-            <p className="text-xs text-red-600 dark:text-red-400">{roleError}</p>
+            <p className="text-xs text-red-500 dark:text-red-400">{roleError}</p>
           )}
         </div>
 
         {classes.length === 0 ? (
-          <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 text-sm text-zinc-500 dark:text-zinc-400">
+          <div className="surface-card rounded-2xl p-8 text-center text-xs text-[var(--muted)]">
             No classes created yet. Use the form above to create your first class.
           </div>
         ) : (
@@ -179,26 +196,26 @@ export function AdminPanel({ classes }: { classes: AdminClass[] }) {
             return (
               <div
                 key={cls.id}
-                className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl overflow-hidden"
+                className="surface-card rounded-2xl overflow-hidden"
               >
                 <button
                   type="button"
                   onClick={() => setExpandedId(isOpen ? null : cls.id)}
-                  className="w-full px-5 py-4 flex items-center justify-between gap-4 text-left hover:bg-zinc-50 dark:hover:bg-zinc-800/50 active:bg-zinc-100 dark:active:bg-zinc-800 transition-colors touch-manipulation cursor-pointer"
+                  className="w-full px-5 py-4 flex items-center justify-between gap-4 text-left hover:bg-black/[0.015] dark:hover:bg-white/[0.02] transition-colors touch-manipulation cursor-pointer"
                 >
-                  <div>
-                    <h3 className="text-base font-semibold tracking-tight">
+                  <div className="min-w-0">
+                    <h3 className="text-base font-semibold tracking-[-0.02em] truncate">
                       {cls.name}
                     </h3>
-                    <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+                    <p className="font-mono text-[11px] text-[var(--muted)] mt-0.5 truncate">
                       {cls.collegeName ? `${cls.collegeName} · ` : ''}
-                      {cls.department ? `${cls.department} · ` : ''}Semester{' '}
+                      {cls.department ? `${cls.department} · ` : ''}Sem{' '}
                       {cls.semester} · {cls.academicYear}
                     </p>
                   </div>
 
                   <div className="flex items-center gap-3 shrink-0">
-                    <span className="inline-flex items-center gap-1 text-xs text-zinc-500 dark:text-zinc-400">
+                    <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[var(--muted)] tabular">
                       <Users className="h-3.5 w-3.5" />
                       {cls.members.length}
                     </span>
@@ -208,57 +225,60 @@ export function AdminPanel({ classes }: { classes: AdminClass[] }) {
                         e.stopPropagation()
                         copyCode(cls.id, cls.inviteCode)
                       }}
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-widest bg-zinc-100 dark:bg-zinc-800 px-2.5 py-1 rounded-md hover:bg-zinc-200 dark:hover:bg-zinc-700 active:scale-[0.95] active:bg-zinc-300 dark:active:bg-zinc-600 transition-all touch-manipulation"
+                      className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold tracking-[0.18em] bg-black/5 dark:bg-white/5 border border-[var(--line)] px-2.5 py-1 rounded-lg hover:border-blue-500/40 active:scale-[0.95] transition-all touch-manipulation"
                       title="Copy invite code"
                     >
                       {cls.inviteCode}
                       {copiedId === cls.id ? (
                         <Check className="h-3 w-3 text-emerald-500" />
                       ) : (
-                        <Copy className="h-3 w-3 text-zinc-400" />
+                        <Copy className="h-3 w-3 text-[var(--muted)]" />
                       )}
                     </span>
 
                     {isOpen ? (
-                      <ChevronUp className="h-4 w-4 text-zinc-400" />
+                      <ChevronUp className="h-4 w-4 text-[var(--muted)]" />
                     ) : (
-                      <ChevronDown className="h-4 w-4 text-zinc-400" />
+                      <ChevronDown className="h-4 w-4 text-[var(--muted)]" />
                     )}
                   </div>
                 </button>
 
                 {isOpen && (
-                  <div className="border-t border-zinc-100 dark:border-zinc-800 px-5 py-3">
+                  <div className="border-t border-[var(--line)] px-5 py-3">
                     {cls.members.length === 0 ? (
-                      <p className="text-xs text-zinc-500 dark:text-zinc-400 py-2">
+                      <p className="text-xs text-[var(--muted)] py-2">
                         No students have joined this class yet. Share code{' '}
-                        <strong>{cls.inviteCode}</strong> so they can join.
+                        <code className="font-mono font-semibold tracking-wider text-[var(--ink)]">
+                          {cls.inviteCode}
+                        </code>{' '}
+                        so they can join.
                       </p>
                     ) : (
-                      <ul className="divide-y divide-zinc-100 dark:divide-zinc-800">
+                      <ul className="divide-y divide-[var(--line)]">
                         {cls.members.map((m) => {
                           const isRep = m.role === 'rep'
                           const isBusy = busyKey === `${cls.id}:${m.userId}`
                           return (
                             <li
                               key={m.userId}
-                              className="py-2.5 flex items-center justify-between gap-3"
+                              className="py-3 flex items-center justify-between gap-3"
                             >
                               <div className="min-w-0">
                                 <p className="text-sm font-medium truncate">
                                   {m.fullName}
                                 </p>
-                                <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                                <p className="font-mono text-[11px] text-[var(--muted)]">
                                   {m.batch ? m.batch : 'No batch'}
                                 </p>
                               </div>
 
                               <div className="flex items-center gap-2 shrink-0">
                                 <span
-                                  className={`inline-flex items-center gap-1 text-[11px] font-medium px-2 py-1 rounded-md ${
+                                  className={`inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-wider px-2 py-1 rounded-md border ${
                                     isRep
-                                      ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300'
-                                      : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300'
+                                      ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-700 dark:text-emerald-300'
+                                      : 'border-[var(--line)] text-[var(--muted)]'
                                   }`}
                                 >
                                   {isRep ? (
@@ -278,10 +298,10 @@ export function AdminPanel({ classes }: { classes: AdminClass[] }) {
                                   onClick={() =>
                                     handleToggleRole(cls.id, m.userId, m.role)
                                   }
-                                  className={`text-xs font-medium px-3 py-1 rounded-lg border transition-all touch-manipulation active:scale-[0.95] cursor-pointer disabled:opacity-60 inline-flex items-center gap-1 ${
+                                  className={`text-xs font-medium px-3 py-1 rounded-xl border transition-all touch-manipulation active:scale-[0.95] cursor-pointer disabled:opacity-60 inline-flex items-center gap-1 ${
                                     isRep
-                                      ? 'border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 active:bg-zinc-200 dark:active:bg-zinc-700'
-                                      : 'border-zinc-900 dark:border-zinc-100 bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-800 dark:hover:bg-zinc-200 active:opacity-90'
+                                      ? 'border-[var(--line)] text-[var(--muted)] hover:text-[var(--ink)] hover:bg-black/5 dark:hover:bg-white/5'
+                                      : 'border-transparent bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 hover:opacity-90'
                                   }`}
                                 >
                                   {isBusy && (

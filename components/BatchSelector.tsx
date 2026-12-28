@@ -41,27 +41,39 @@ export function BatchSelector({
   }
 
   return (
-    <div className="flex items-center gap-2 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl px-3 py-2">
-      <Layers className="h-3.5 w-3.5 text-zinc-500 shrink-0" />
-      <label className="text-xs text-zinc-500 dark:text-zinc-400">My batch:</label>
+    <div className="surface-card flex items-center gap-2 rounded-xl px-3 py-2 transition-colors focus-within:border-blue-500/60">
+      <Layers className="h-3.5 w-3.5 text-[var(--muted)] shrink-0" />
+      <label className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--muted)]">
+        Batch
+      </label>
       <select
         value={selected}
         onChange={(e) => handleChange(e.target.value)}
         disabled={saving}
-        className="text-xs font-medium bg-transparent text-zinc-900 dark:text-zinc-100 outline-none cursor-pointer"
+        className="text-xs font-medium bg-transparent text-[var(--ink)] outline-none cursor-pointer disabled:opacity-50"
       >
         {!selected && (
-          <option value="" disabled className="bg-white dark:bg-zinc-900">
+          <option
+            value=""
+            disabled
+            className="bg-[var(--surface)] text-[var(--ink)]"
+          >
             Select batch
           </option>
         )}
         {availableBatches.map((b) => (
-          <option key={b} value={b} className="bg-white dark:bg-zinc-900">
+          <option
+            key={b}
+            value={b}
+            className="bg-[var(--surface)] text-[var(--ink)]"
+          >
             {b}
           </option>
         ))}
       </select>
-      {saving && <Loader2 className="h-3 w-3 animate-spin text-zinc-400" />}
+      {saving && (
+        <Loader2 className="h-3 w-3 animate-spin text-[var(--muted)] shrink-0" />
+      )}
     </div>
   )
 }

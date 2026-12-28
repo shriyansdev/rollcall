@@ -142,50 +142,57 @@ export function TimetableManager({
   return (
     <div className="space-y-6">
       {/* Subjects Section (Collapsible) */}
-      <section className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl overflow-hidden">
+      <section className="surface-card rounded-2xl overflow-hidden">
         <button
           type="button"
           onClick={() => setSubjectsOpen((v) => !v)}
-          className="w-full px-6 py-4 flex items-center justify-between gap-2 text-left hover:bg-zinc-50 dark:hover:bg-zinc-800/50 active:bg-zinc-100 dark:active:bg-zinc-800 transition-colors touch-manipulation cursor-pointer"
+          className="w-full px-5 py-4 flex items-center justify-between gap-2 text-left hover:bg-black/[0.02] dark:hover:bg-white/[0.02] transition-colors touch-manipulation cursor-pointer"
         >
-          <div className="flex items-center gap-2">
-            <BookOpen className="h-4.5 w-4.5 text-zinc-500" />
-            <h2 className="text-base font-semibold">Subjects</h2>
-            <span className="text-xs text-zinc-400">({subjects.length})</span>
+          <div className="flex items-center gap-2.5">
+            <BookOpen className="h-4 w-4 text-[var(--muted)]" />
+            <h2 className="text-sm font-semibold tracking-[-0.01em]">
+              Subjects
+            </h2>
+            <span className="font-mono text-[11px] text-[var(--muted)] tabular">
+              {subjects.length}
+            </span>
           </div>
           {subjectsOpen ? (
-            <ChevronUp className="h-4 w-4 text-zinc-400 shrink-0" />
+            <ChevronUp className="h-4 w-4 text-[var(--muted)] shrink-0" />
           ) : (
-            <ChevronDown className="h-4 w-4 text-zinc-400 shrink-0" />
+            <ChevronDown className="h-4 w-4 text-[var(--muted)] shrink-0" />
           )}
         </button>
 
         {subjectsOpen && (
-          <div className="px-6 pb-6 pt-2 border-t border-zinc-100 dark:border-zinc-800">
+          <div className="px-5 pb-5 pt-4 border-t border-[var(--line)] space-y-4">
             {subjects.length === 0 ? (
-              <p className="text-sm text-zinc-500 dark:text-zinc-400 mb-4">
-                No subjects added yet.{isRep ? ' Add your first subject below.' : ''}
+              <p className="text-xs text-[var(--muted)]">
+                No subjects added yet.
+                {isRep ? ' Add your first subject below.' : ''}
               </p>
             ) : (
-              <div className="flex flex-wrap gap-2 mb-5">
+              <div className="flex flex-wrap gap-2">
                 {subjects.map((sub) => (
                   <div
                     key={sub.id}
-                    className="inline-flex items-center gap-2 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800/60 px-3 py-1.5 text-sm"
+                    className="inline-flex items-center gap-2 rounded-xl border border-[var(--line)] bg-black/[0.02] dark:bg-white/[0.03] px-3 py-1.5 text-xs"
                   >
                     <span className="font-medium">{sub.name}</span>
                     {sub.short_name && sub.short_name !== sub.name && (
-                      <span className="text-xs text-zinc-400">({sub.short_name})</span>
+                      <span className="font-mono text-[11px] text-[var(--muted)]">
+                        {sub.short_name}
+                      </span>
                     )}
-                    <span className="text-[10px] uppercase tracking-wide px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-zinc-700 text-zinc-700 dark:text-zinc-200">
-                      {sub.type}
+                    <span className="font-mono text-[10px] uppercase text-[var(--muted)]">
+                      · {sub.type}
                     </span>
                     {isRep && (
                       <button
                         type="button"
                         onClick={() => deleteSubject(classId, sub.id)}
                         title="Delete subject"
-                        className="p-1 rounded-md text-zinc-400 hover:text-red-500 active:scale-[0.9] active:bg-red-50 dark:active:bg-red-950/40 transition-all touch-manipulation cursor-pointer"
+                        className="p-0.5 rounded text-[var(--muted)] hover:text-red-500 active:scale-[0.9] transition-all touch-manipulation cursor-pointer"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -198,24 +205,24 @@ export function TimetableManager({
             {isRep && (
               <form
                 action={handleAddSubject}
-                className="grid grid-cols-1 sm:grid-cols-4 gap-2 pt-4 border-t border-zinc-100 dark:border-zinc-800"
+                className="grid grid-cols-1 sm:grid-cols-4 gap-2.5 pt-4 border-t border-[var(--line)]"
               >
                 <input
                   name="name"
                   required
                   placeholder="Subject name (e.g. Engg Maths II)"
-                  className="sm:col-span-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-transparent px-3 py-2 text-sm outline-none focus:border-zinc-900 dark:focus:border-zinc-400"
+                  className="sm:col-span-2 rounded-xl border border-[var(--line)] bg-transparent px-3 py-2 text-xs outline-none focus:border-blue-500/60 transition-colors"
                 />
                 <input
                   name="shortName"
                   placeholder="Short (e.g. EM-II)"
-                  className="rounded-lg border border-zinc-200 dark:border-zinc-700 bg-transparent px-3 py-2 text-sm outline-none focus:border-zinc-900 dark:focus:border-zinc-400"
+                  className="rounded-xl border border-[var(--line)] bg-transparent px-3 py-2 text-xs outline-none focus:border-blue-500/60 transition-colors"
                 />
                 <div className="flex gap-2">
                   <select
                     name="type"
                     defaultValue="lecture"
-                    className="flex-1 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-2 text-sm outline-none"
+                    className="flex-1 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-2.5 py-2 text-xs outline-none focus:border-blue-500/60"
                   >
                     <option value="lecture">Lecture</option>
                     <option value="lab">Lab</option>
@@ -224,7 +231,7 @@ export function TimetableManager({
                   <button
                     type="submit"
                     disabled={subLoading}
-                    className="inline-flex items-center gap-1 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 px-3 py-2 text-xs font-medium hover:bg-zinc-800 dark:hover:bg-zinc-200 active:scale-[0.96] active:opacity-90 transition-all touch-manipulation disabled:opacity-60 cursor-pointer"
+                    className="inline-flex items-center gap-1 rounded-xl bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 px-3 py-2 text-xs font-medium hover:opacity-90 active:scale-[0.96] transition-all touch-manipulation disabled:opacity-60 cursor-pointer"
                   >
                     {subLoading ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -234,7 +241,9 @@ export function TimetableManager({
                     Add
                   </button>
                 </div>
-                {subError && <p className="sm:col-span-4 text-xs text-red-500">{subError}</p>}
+                {subError && (
+                  <p className="sm:col-span-4 text-xs text-red-500">{subError}</p>
+                )}
               </form>
             )}
           </div>
@@ -243,13 +252,24 @@ export function TimetableManager({
 
       {/* Add Timetable Slot Form (CR only) */}
       {isRep && subjects.length > 0 && (
-        <section className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6">
-          <h2 className="text-base font-semibold mb-4">Add weekly lecture slot</h2>
-          <form action={handleAddSlot} className="grid grid-cols-1 sm:grid-cols-6 gap-2.5">
+        <section className="surface-card rounded-2xl p-5 sm:p-6 space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-semibold tracking-[-0.01em]">
+              Add weekly lecture slot
+            </h2>
+            <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--muted)]">
+              Recurring
+            </span>
+          </div>
+
+          <form
+            action={handleAddSlot}
+            className="grid grid-cols-1 sm:grid-cols-6 gap-2.5"
+          >
             <select
               name="subjectId"
               required
-              className="sm:col-span-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm outline-none"
+              className="sm:col-span-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-xs outline-none focus:border-blue-500/60"
             >
               <option value="">Select subject...</option>
               {subjects.map((sub) => (
@@ -262,7 +282,7 @@ export function TimetableManager({
             <select
               name="dayOfWeek"
               defaultValue="1"
-              className="rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm outline-none"
+              className="rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-xs outline-none focus:border-blue-500/60"
             >
               {DAYS.map((d) => (
                 <option key={d.id} value={d.id}>
@@ -275,19 +295,19 @@ export function TimetableManager({
               name="startTime"
               type="time"
               required
-              className="rounded-lg border border-zinc-200 dark:border-zinc-700 bg-transparent px-3 py-2 text-sm outline-none"
+              className="rounded-xl border border-[var(--line)] bg-transparent px-3 py-2 text-xs font-mono tabular outline-none focus:border-blue-500/60"
             />
             <input
               name="endTime"
               type="time"
               required
-              className="rounded-lg border border-zinc-200 dark:border-zinc-700 bg-transparent px-3 py-2 text-sm outline-none"
+              className="rounded-xl border border-[var(--line)] bg-transparent px-3 py-2 text-xs font-mono tabular outline-none focus:border-blue-500/60"
             />
 
             <button
               type="submit"
               disabled={slotLoading}
-              className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 px-3 py-2 text-xs font-medium hover:bg-zinc-800 dark:hover:bg-zinc-200 active:scale-[0.96] active:opacity-90 transition-all touch-manipulation disabled:opacity-60 cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 px-3 py-2 text-xs font-medium hover:opacity-90 active:scale-[0.96] transition-all touch-manipulation disabled:opacity-60 cursor-pointer"
             >
               {slotLoading ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -300,22 +320,32 @@ export function TimetableManager({
             <input
               name="room"
               placeholder="Room (optional, e.g. 302)"
-              className="sm:col-span-3 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-transparent px-3 py-2 text-sm outline-none"
+              className="sm:col-span-3 rounded-xl border border-[var(--line)] bg-transparent px-3 py-2 text-xs outline-none focus:border-blue-500/60"
             />
             <input
               name="batch"
-              placeholder="Lab batch (optional, leave blank for whole class)"
-              className="sm:col-span-3 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-transparent px-3 py-2 text-sm outline-none"
+              placeholder="Lab batch (optional, blank for whole class)"
+              className="sm:col-span-3 rounded-xl border border-[var(--line)] bg-transparent px-3 py-2 text-xs outline-none focus:border-blue-500/60"
             />
 
-            {slotError && <p className="sm:col-span-6 text-xs text-red-500">{slotError}</p>}
+            {slotError && (
+              <p className="sm:col-span-6 text-xs text-red-500">{slotError}</p>
+            )}
           </form>
         </section>
       )}
 
       {/* Weekly Timetable Display */}
       <section className="space-y-3">
-        <h2 className="text-base font-semibold">Weekly timetable</h2>
+        <div className="flex items-center justify-between">
+          <h2 className="text-sm font-semibold tracking-[-0.01em]">
+            Weekly timetable
+          </h2>
+          <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--muted)] tabular">
+            {slots.length} slots
+          </span>
+        </div>
+
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {DAYS.map((day) => {
             const daySlots = slots
@@ -325,20 +355,29 @@ export function TimetableManager({
             return (
               <div
                 key={day.id}
-                className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4"
+                className="surface-card rounded-2xl p-4 flex flex-col"
               >
-                <h3 className="text-sm font-semibold mb-3 pb-2 border-b border-zinc-100 dark:border-zinc-800">
-                  {day.label}
-                </h3>
+                <div className="flex items-center justify-between mb-3 pb-2 border-b border-[var(--line)]">
+                  <h3 className="text-xs font-mono uppercase tracking-[0.1em] text-[var(--muted)]">
+                    {day.label}
+                  </h3>
+                  {daySlots.length > 0 && (
+                    <span className="font-mono text-[10px] text-[var(--muted)] tabular">
+                      {daySlots.length}
+                    </span>
+                  )}
+                </div>
 
                 {daySlots.length === 0 ? (
-                  <p className="text-xs text-zinc-400">No lectures scheduled</p>
+                  <p className="text-xs text-[var(--muted)] py-2">
+                    No lectures scheduled
+                  </p>
                 ) : (
                   <div className="space-y-2">
                     {daySlots.map((slot) => (
                       <div
                         key={slot.id}
-                        className="rounded-xl border border-zinc-100 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800/40 p-3 flex items-start justify-between gap-2"
+                        className="rounded-xl border border-[var(--line)] bg-black/[0.02] dark:bg-white/[0.025] p-3 flex items-start justify-between gap-2"
                       >
                         {editingId === slot.id ? (
                           <div className="space-y-2 w-full">
@@ -346,9 +385,12 @@ export function TimetableManager({
                               <select
                                 value={editForm.subjectId}
                                 onChange={(e) =>
-                                  setEditForm({ ...editForm, subjectId: e.target.value })
+                                  setEditForm({
+                                    ...editForm,
+                                    subjectId: e.target.value,
+                                  })
                                 }
-                                className="text-xs rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2.5 py-1.5 outline-none"
+                                className="text-xs rounded-lg border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1.5 outline-none"
                               >
                                 {subjects.map((sub) => (
                                   <option key={sub.id} value={sub.id}>
@@ -361,9 +403,12 @@ export function TimetableManager({
                                 placeholder="Room (e.g. B32)"
                                 value={editForm.room}
                                 onChange={(e) =>
-                                  setEditForm({ ...editForm, room: e.target.value })
+                                  setEditForm({
+                                    ...editForm,
+                                    room: e.target.value,
+                                  })
                                 }
-                                className="text-xs rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2.5 py-1.5 outline-none"
+                                className="text-xs rounded-lg border border-[var(--line)] bg-transparent px-2.5 py-1.5 outline-none"
                               />
                             </div>
                             <div className="grid grid-cols-3 gap-2">
@@ -371,36 +416,47 @@ export function TimetableManager({
                                 type="time"
                                 value={editForm.startTime}
                                 onChange={(e) =>
-                                  setEditForm({ ...editForm, startTime: e.target.value })
+                                  setEditForm({
+                                    ...editForm,
+                                    startTime: e.target.value,
+                                  })
                                 }
-                                className="text-xs rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-1.5 outline-none"
+                                className="text-xs font-mono rounded-lg border border-[var(--line)] bg-transparent px-2 py-1.5 outline-none tabular"
                               />
                               <input
                                 type="time"
                                 value={editForm.endTime}
                                 onChange={(e) =>
-                                  setEditForm({ ...editForm, endTime: e.target.value })
+                                  setEditForm({
+                                    ...editForm,
+                                    endTime: e.target.value,
+                                  })
                                 }
-                                className="text-xs rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-1.5 outline-none"
+                                className="text-xs font-mono rounded-lg border border-[var(--line)] bg-transparent px-2 py-1.5 outline-none tabular"
                               />
                               <input
                                 type="text"
                                 placeholder="Batch (1, 2...)"
                                 value={editForm.batch}
                                 onChange={(e) =>
-                                  setEditForm({ ...editForm, batch: e.target.value })
+                                  setEditForm({
+                                    ...editForm,
+                                    batch: e.target.value,
+                                  })
                                 }
-                                className="text-xs rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2.5 py-1.5 outline-none"
+                                className="text-xs rounded-lg border border-[var(--line)] bg-transparent px-2.5 py-1.5 outline-none"
                               />
                             </div>
                             {editError && (
-                              <p className="text-[11px] text-red-500">{editError}</p>
+                              <p className="text-[11px] text-red-500">
+                                {editError}
+                              </p>
                             )}
                             <div className="flex items-center justify-end gap-2">
                               <button
                                 type="button"
                                 onClick={() => setEditingId(null)}
-                                className="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 active:scale-[0.95] active:bg-zinc-200 dark:active:bg-zinc-700 transition-all touch-manipulation cursor-pointer"
+                                className="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-lg border border-[var(--line)] text-[var(--muted)] hover:text-[var(--ink)] active:scale-[0.95] transition-all touch-manipulation cursor-pointer"
                               >
                                 <X className="h-3.5 w-3.5" /> Cancel
                               </button>
@@ -408,7 +464,7 @@ export function TimetableManager({
                                 type="button"
                                 disabled={savingEdit}
                                 onClick={() => saveEdit(slot.id)}
-                                className="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:opacity-90 active:scale-[0.95] active:opacity-80 transition-all touch-manipulation disabled:opacity-50 cursor-pointer"
+                                className="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-lg bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 hover:opacity-90 active:scale-[0.95] transition-all touch-manipulation disabled:opacity-50 cursor-pointer"
                               >
                                 {savingEdit ? (
                                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -421,25 +477,26 @@ export function TimetableManager({
                           </div>
                         ) : (
                           <>
-                            <div>
+                            <div className="min-w-0">
                               <div className="flex items-center gap-1.5 flex-wrap">
-                                <span className="text-sm font-medium">
+                                <span className="text-sm font-semibold tracking-[-0.01em]">
                                   {slot.subjects?.short_name ||
                                     slot.subjects?.name ||
                                     'Subject'}
                                 </span>
-                                {slot.subjects?.type !== 'lecture' && (
-                                  <span className="text-[10px] uppercase px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-zinc-700 text-zinc-700 dark:text-zinc-200">
-                                    {slot.subjects?.type}
-                                  </span>
-                                )}
+                                {slot.subjects?.type &&
+                                  slot.subjects.type !== 'lecture' && (
+                                    <span className="font-mono text-[10px] uppercase text-[var(--muted)]">
+                                      · {slot.subjects.type}
+                                    </span>
+                                  )}
                                 {slot.batch && (
-                                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300">
-                                    {slot.batch}
+                                  <span className="font-mono text-[10px] text-blue-600 dark:text-blue-400">
+                                    · {slot.batch}
                                   </span>
                                 )}
                               </div>
-                              <div className="flex items-center gap-3 mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+                              <div className="flex items-center gap-3 mt-1 font-mono text-[11px] text-[var(--muted)] tabular">
                                 <span className="inline-flex items-center gap-1">
                                   <Clock className="h-3 w-3" />
                                   {formatTime(slot.start_time)} –{' '}
@@ -460,15 +517,17 @@ export function TimetableManager({
                                   type="button"
                                   onClick={() => startEdit(slot)}
                                   title="Edit slot"
-                                  className="p-1.5 rounded-md text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 active:scale-[0.9] active:bg-zinc-200 dark:active:bg-zinc-700 transition-all touch-manipulation cursor-pointer"
+                                  className="p-1.5 rounded-lg text-[var(--muted)] hover:text-[var(--ink)] hover:bg-black/5 dark:hover:bg-white/5 active:scale-[0.9] transition-all touch-manipulation cursor-pointer"
                                 >
                                   <Pencil className="h-3.5 w-3.5" />
                                 </button>
                                 <button
                                   type="button"
-                                  onClick={() => deleteTimetableSlot(classId, slot.id)}
+                                  onClick={() =>
+                                    deleteTimetableSlot(classId, slot.id)
+                                  }
                                   title="Delete slot"
-                                  className="p-1.5 rounded-md text-zinc-400 hover:text-red-500 active:scale-[0.9] active:bg-red-50 dark:active:bg-red-950/40 transition-all touch-manipulation cursor-pointer"
+                                  className="p-1.5 rounded-lg text-[var(--muted)] hover:text-red-500 hover:bg-red-500/10 active:scale-[0.9] transition-all touch-manipulation cursor-pointer"
                                 >
                                   <Trash2 className="h-3.5 w-3.5" />
                                 </button>

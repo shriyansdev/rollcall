@@ -61,64 +61,89 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="relative  min-h-screen flex items-center justify-center p-4 transition-colors">
-      <div className="absolute top-4 right-4">
+    <main className="relative min-h-screen flex items-center justify-center p-5">
+      <div className="absolute top-4 right-5">
         <ThemeToggle />
       </div>
 
-      <div className="w-full max-w-sm bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 shadow-xs">
-        <div className="mb-6">
-          <div className="inline-flex items-center gap-2 mb-2">
-            <span className="h-2.5 w-2.5 rounded-full bg-zinc-900 dark:bg-zinc-100" />
-            <span className="font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
+      <div className="surface-card relative overflow-hidden w-full max-w-sm rounded-2xl p-7">
+        <span className="absolute inset-x-0 top-0 h-[2px] bg-blue-500/70" />
+
+        <div className="mb-7">
+          <div className="flex items-center gap-2.5 mb-4">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 32 32"
+              fill="none"
+              className="h-6 w-6 shrink-0"
+            >
+              <rect
+                width="32"
+                height="32"
+                rx="8"
+                className="fill-zinc-950 dark:fill-white"
+              />
+              <path
+                d="M9.5 16.5L13.8 20.8L22.5 11.2"
+                strokeWidth="3"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="stroke-white dark:stroke-zinc-950"
+              />
+            </svg>
+            <span className="font-semibold tracking-[-0.02em] text-sm">
               RollCall
             </span>
           </div>
-          <h1 className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
-            {isSignUp ? 'Create your student account' : 'Welcome back'}
+
+          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--muted)] mb-1">
+            {isSignUp ? 'New enrollment' : 'Member access'}
+          </p>
+          <h1 className="text-2xl font-semibold tracking-[-0.03em]">
+            {isSignUp ? 'Create your account' : 'Welcome back'}
           </h1>
-          <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1">
+          <p className="text-xs text-[var(--muted)] mt-1.5 leading-relaxed">
             {isSignUp
               ? 'Track your attendance independently across semesters.'
-              : 'Sign in to check your timetable and attendance.'}
+              : 'Sign in to check your timetable, 75% standing, and daily ledger.'}
           </p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {isSignUp && (
-            <div>
-              <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
+            <label className="block space-y-1.5">
+              <span className="block font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--muted)]">
                 Full name
-              </label>
+              </span>
               <input
                 type="text"
                 required
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="e.g. Aarav Sharma"
-                className="w-full rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3 py-2 text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 outline-none focus:border-zinc-900 dark:focus:border-zinc-500 transition"
+                className="w-full rounded-xl border border-[var(--line)] bg-transparent px-3.5 py-2.5 text-sm placeholder:text-[var(--muted)]/60 outline-none focus:border-blue-500/60 transition-colors"
               />
-            </div>
+            </label>
           )}
 
-          <div>
-            <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
+          <label className="block space-y-1.5">
+            <span className="block font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--muted)]">
               Email
-            </label>
+            </span>
             <input
               type="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
-              className="w-full rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3 py-2 text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 outline-none focus:border-zinc-900 dark:focus:border-zinc-500 transition"
+              className="w-full rounded-xl border border-[var(--line)] bg-transparent px-3.5 py-2.5 text-sm placeholder:text-[var(--muted)]/60 outline-none focus:border-blue-500/60 transition-colors"
             />
-          </div>
+          </label>
 
-          <div>
-            <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">
+          <label className="block space-y-1.5">
+            <span className="block font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--muted)]">
               Password
-            </label>
+            </span>
             <input
               type="password"
               required
@@ -126,16 +151,16 @@ export default function LoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="At least 6 characters"
-              className="w-full rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3 py-2 text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 outline-none focus:border-zinc-900 dark:focus:border-zinc-500 transition"
+              className="w-full rounded-xl border border-[var(--line)] bg-transparent px-3.5 py-2.5 text-sm placeholder:text-[var(--muted)]/60 outline-none focus:border-blue-500/60 transition-colors"
             />
-          </div>
+          </label>
 
           {message && (
             <div
-              className={`rounded-lg px-3 py-2 text-xs border ${
+              className={`rounded-xl px-3.5 py-2.5 text-xs border ${
                 message.type === 'error'
-                  ? 'bg-red-50 dark:bg-red-950/50 text-red-700 dark:text-red-300 border-red-200 dark:border-red-900/50'
-                  : 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-900/50'
+                  ? 'bg-red-500/10 text-red-700 dark:text-red-300 border-red-500/25'
+                  : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25'
               }`}
             >
               {message.text}
@@ -145,7 +170,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-sm font-medium py-2.5 hover:bg-zinc-800 dark:hover:bg-zinc-200 disabled:opacity-60 transition cursor-pointer"
+            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 text-sm font-medium py-2.5 hover:opacity-90 active:scale-[0.98] disabled:opacity-60 transition-all cursor-pointer"
           >
             {loading ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -158,14 +183,14 @@ export default function LoginPage() {
           </button>
         </form>
 
-        <div className="mt-5 pt-5 border-t border-zinc-100 dark:border-zinc-800 text-center">
+        <div className="mt-6 pt-5 border-t border-[var(--line)] text-center">
           <button
             type="button"
             onClick={() => {
               setIsSignUp(!isSignUp)
               setMessage(null)
             }}
-            className="text-xs text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition cursor-pointer"
+            className="text-xs text-[var(--muted)] hover:text-[var(--ink)] transition-colors cursor-pointer"
           >
             {isSignUp
               ? 'Already have an account? Sign in'

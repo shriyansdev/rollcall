@@ -3,10 +3,11 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/utils/supabase/server'
 import {
   LogOut,
-  CalendarCheck,
   Shield,
   GraduationCap,
-  ChevronRight,
+  ArrowUpRight,
+  AlertCircle,
+  Clock,
 } from 'lucide-react'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { ClassOnboarding } from '@/components/ClassOnboarding'
@@ -22,6 +23,15 @@ function getTodayIST() {
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
+  }).format(new Date())
+}
+
+function getFormattedTodayIST() {
+  return new Intl.DateTimeFormat('en-IN', {
+    timeZone: 'Asia/Kolkata',
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
   }).format(new Date())
 }
 
@@ -79,6 +89,8 @@ export default async function DashboardPage() {
     }
   >()
 
+  let totalUnmarkedToday = 0
+
   if (classIds.length > 0) {
     const [{ data: lectures }, { data: attendance }] = await Promise.all([
       supabase
@@ -121,6 +133,7 @@ export default async function DashboardPage() {
           l.class_id,
           (unmarkedTodayByClass.get(l.class_id) || 0) + 1
         )
+        totalUnmarkedToday += 1
       }
 
       const sub = Array.isArray(l.subjects) ? l.subjects[0] : l.subjects
@@ -169,40 +182,43 @@ export default async function DashboardPage() {
   }
 
   const hasClasses = memberships && memberships.length > 0
+  const firstName = (profile?.full_name || 'Student').split(' ')[0]
 
   return (
-    <div className=" min-h-screen text-zinc-900 dark:text-zinc-100">
-      <header className="sticky top-0 z-30 bg-white/80 dark:bg-zinc-900/80 backdrop-blur-md border-b border-zinc-200/80 dark:border-zinc-800/80">
-        <div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between">
-          <div className="flex items-center gap-2">
+    <div className="min-h-screen flex flex-col">
+      <header className="sticky top-0 z-30 backdrop-blur-xl bg-[var(--canvas)]/75 border-b border-[var(--line)]">
+        <div className="max-w-5xl mx-auto px-5 h-14 flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
             <svg
-  xmlns="http://www.w3.org/2000/svg"
-  viewBox="0 0 32 32"
-  fill="none"
-  className="h-6 w-6 shrink-0"
->
-  <rect
-    width="32"
-    height="32"
-    rx="8"
-    className="fill-zinc-900 dark:fill-zinc-100"
-  />
-  <path
-    d="M9.5 16.5L13.8 20.8L22.5 11.2"
-    strokeWidth="3"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    className="stroke-white dark:stroke-zinc-900"
-  />
-</svg>
-            <span className="font-semibold tracking-tight">RollCall</span>
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 32 32"
+              fill="none"
+              className="h-6 w-6 shrink-0"
+            >
+              <rect
+                width="32"
+                height="32"
+                rx="8"
+                className="fill-zinc-950 dark:fill-white"
+              />
+              <path
+                d="M9.5 16.5L13.8 20.8L22.5 11.2"
+                strokeWidth="3"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="stroke-white dark:stroke-zinc-950"
+              />
+            </svg>
+            <span className="font-semibold tracking-[-0.02em] text-sm">
+              RollCall
+            </span>
           </div>
 
           <div className="flex items-center gap-2">
             {isAdmin && (
               <Link
                 href="/admin"
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white border border-zinc-200 dark:border-zinc-800 rounded-lg px-3 py-1.5 hover:bg-zinc-50 dark:hover:bg-zinc-800 active:scale-[0.97] active:bg-zinc-200 dark:active:bg-zinc-700 transition-all touch-manipulation"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--muted)] hover:text-[var(--ink)] border border-[var(--line)] rounded-lg px-2.5 py-1.5 hover:bg-black/5 dark:hover:bg-white/5 active:scale-[0.97] transition-all touch-manipulation"
               >
                 <Shield className="h-3.5 w-3.5" />
                 Admin
@@ -212,32 +228,45 @@ export default async function DashboardPage() {
             <form action={signOut}>
               <button
                 type="submit"
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white border border-zinc-200 dark:border-zinc-800 rounded-lg px-3 py-1.5 hover:bg-zinc-50 dark:hover:bg-zinc-800 active:scale-[0.97] active:bg-zinc-200 dark:active:bg-zinc-700 transition-all touch-manipulation cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--muted)] hover:text-[var(--ink)] border border-[var(--line)] rounded-lg px-2.5 py-1.5 hover:bg-black/5 dark:hover:bg-white/5 active:scale-[0.97] transition-all touch-manipulation cursor-pointer"
               >
                 <LogOut className="h-3.5 w-3.5" />
-                Sign out
+                <span className="hidden sm:inline">Sign out</span>
               </button>
             </form>
           </div>
         </div>
       </header>
 
-      <main className="max-w-5xl mx-auto px-4 py-8">
-        <div className="mb-8">
-          <h1 className="text-2xl font-semibold tracking-tight">
-            Hi, {profile?.full_name || 'Student'}
-          </h1>
-          <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1">
-            {hasClasses
-              ? 'Click a class card to manage subjects, mark attendance, or view your summary.'
-              : isAdmin
-                ? `Signed in as ${user.email}. Join a class below, or open Admin to create one.`
-                : `Signed in as ${user.email}. Enter your class invite code to get started.`}
-          </p>
+      <main className="max-w-5xl w-full mx-auto px-5 py-10 flex-1">
+        {/* Editorial Header */}
+        <div className="flex flex-wrap items-end justify-between gap-4 pb-7 mb-8 border-b border-[var(--line)]">
+          <div>
+            <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--muted)] mb-2">
+              {getFormattedTodayIST()}
+            </p>
+            <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-0.03em]">
+              Hey, {firstName}
+            </h1>
+            <p className="text-sm text-[var(--muted)] mt-1.5">
+              {hasClasses
+                ? 'Select a class to mark today’s lectures or check your 75% standing.'
+                : isAdmin
+                  ? `Signed in as ${user.email}. Join a class below, or open Admin to create one.`
+                  : `Signed in as ${user.email}. Enter your class invite code to get started.`}
+            </p>
+          </div>
+
+          {hasClasses && totalUnmarkedToday > 0 && (
+            <div className="inline-flex items-center gap-2 text-xs font-medium px-3 py-1.5 rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20">
+              <span className="h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse" />
+              <span className="tabular">{totalUnmarkedToday}</span> unmarked today
+            </div>
+          )}
         </div>
 
         {hasClasses ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {memberships.map((m: any) => {
               const cls = Array.isArray(m.classes) ? m.classes[0] : m.classes
               if (!cls) return null
@@ -245,91 +274,109 @@ export default async function DashboardPage() {
               const stat = statsByClass.get(cls.id)
               const pct = stat && stat.total > 0 ? stat.pct : null
               const lowCount = stat?.lowSubjects.length || 0
+              const unmarked = stat?.unmarkedToday || 0
+
+              const topBarColor =
+                lowCount > 0
+                  ? 'bg-red-500/80'
+                  : unmarked > 0
+                    ? 'bg-amber-500/80'
+                    : 'bg-blue-500/60'
 
               return (
                 <Link
                   key={cls.id}
                   href={`/classes/${cls.id}`}
-                  className="block bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600 active:scale-[0.99] active:bg-zinc-50 dark:active:bg-zinc-800/70 transition-all touch-manipulation rounded-2xl p-6"
+                  className="group surface-card relative overflow-hidden rounded-2xl p-6 flex flex-col justify-between transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-500/40 active:scale-[0.99] touch-manipulation"
                 >
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <h2 className="text-lg font-semibold tracking-tight">
-                        {cls.name}
-                      </h2>
-                      <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-                        {cls.department ? `${cls.department} · ` : ''}Semester{' '}
-                        {cls.semester} · {cls.academic_year}
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-1 rounded-md bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">
+                  {/* Subtle top signal line */}
+                  <span
+                    className={`absolute inset-x-0 top-0 h-[2px] ${topBarColor} opacity-70 group-hover:opacity-100 transition-opacity`}
+                  />
+
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 text-[11px] font-mono uppercase tracking-wider text-[var(--muted)] mb-1.5">
                         {m.role === 'rep' ? (
-                          <>
+                          <span className="inline-flex items-center gap-1 text-blue-600 dark:text-blue-400">
                             <Shield className="h-3 w-3" /> CR
-                          </>
+                          </span>
                         ) : (
-                          <>
+                          <span className="inline-flex items-center gap-1">
                             <GraduationCap className="h-3 w-3" /> Student
+                          </span>
+                        )}
+                        <span>·</span>
+                        <span>Sem {cls.semester}</span>
+                        {m.batch && (
+                          <>
+                            <span>·</span>
+                            <span>{m.batch}</span>
                           </>
                         )}
-                      </span>
-                      <ChevronRight className="h-4 w-4 text-zinc-400" />
+                      </div>
+
+                      <h2 className="text-xl font-semibold tracking-[-0.02em] truncate">
+                        {cls.name}
+                      </h2>
+                      <p className="text-xs text-[var(--muted)] mt-0.5 truncate">
+                        {cls.department ? `${cls.department} · ` : ''}
+                        {cls.academic_year}
+                      </p>
+                    </div>
+
+                    <div className="shrink-0 flex flex-col items-end gap-2">
+                      <ArrowUpRight className="h-4 w-4 text-[var(--muted)] group-hover:text-[var(--ink)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                     </div>
                   </div>
 
-                  <div className="mt-4 flex items-center justify-between gap-3">
-                    <div className="flex flex-col gap-1">
-                      {m.batch ? (
-                        <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                          Lab batch:{' '}
-                          <span className="text-zinc-900 dark:text-zinc-100 font-medium">
-                            {m.batch}
-                          </span>
-                        </p>
-                      ) : (
-                        <span className="text-xs text-zinc-400">
-                          No batch selected
-                        </span>
-                      )}
-
-                      {stat && stat.unmarkedToday > 0 && (
-                        <span className="text-[11px] font-medium text-amber-600 dark:text-amber-400">
-                          {stat.unmarkedToday} unmarked today
+                  <div className="mt-6 flex items-end justify-between gap-4">
+                    <div className="flex flex-col gap-1.5 text-xs">
+                      {unmarked > 0 && (
+                        <span className="inline-flex items-center gap-1.5 font-medium text-amber-600 dark:text-amber-400">
+                          <Clock className="h-3.5 w-3.5 shrink-0" />
+                          <span className="tabular">{unmarked}</span> unmarked today
                         </span>
                       )}
 
                       {lowCount > 0 && (
                         <span
                           title={stat!.lowSubjects.join(', ')}
-                          className="text-[11px] font-medium text-red-500 dark:text-red-400"
+                          className="inline-flex items-center gap-1.5 font-medium text-red-500 dark:text-red-400"
                         >
+                          <AlertCircle className="h-3.5 w-3.5 shrink-0" />
                           {lowCount === 1
                             ? `${stat!.lowSubjects[0]} below 75%`
                             : `${lowCount} subjects below 75%`}
                         </span>
                       )}
+
+                      {unmarked === 0 && lowCount === 0 && (
+                        <span className="text-[var(--muted)]">
+                          {pct !== null
+                            ? `${stat!.present} of ${stat!.total} lectures attended`
+                            : 'No attendance marked yet'}
+                        </span>
+                      )}
                     </div>
 
-                    {pct !== null ? (
-                      <ProgressRing
-                        percentage={pct}
-                        size={56}
-                        strokeWidth={5}
-                      />
-                    ) : (
-                      <span className="text-xs text-zinc-400">
-                        No attendance yet
-                      </span>
+                    {pct !== null && (
+                      <div className="tabular shrink-0">
+                        <ProgressRing
+                          percentage={pct}
+                          size={58}
+                          strokeWidth={5}
+                        />
+                      </div>
                     )}
                   </div>
 
                   {m.role === 'rep' && (
-                    <div className="mt-4 pt-4 border-t border-zinc-100 dark:border-zinc-800 flex items-center justify-between">
-                      <span className="text-xs text-zinc-500 dark:text-zinc-400">
-                        Class invite code
+                    <div className="mt-5 pt-3.5 border-t border-[var(--line)] flex items-center justify-between">
+                      <span className="text-[11px] uppercase tracking-wider font-mono text-[var(--muted)]">
+                        Invite code
                       </span>
-                      <code className="text-xs font-semibold tracking-widest bg-zinc-100 dark:bg-zinc-800 px-2.5 py-1 rounded-md">
+                      <code className="text-xs font-mono font-semibold tracking-[0.2em] px-2 py-0.5 rounded bg-black/5 dark:bg-white/5">
                         {cls.invite_code}
                       </code>
                     </div>
@@ -342,14 +389,11 @@ export default async function DashboardPage() {
           <ClassOnboarding isAdmin={false} />
         )}
 
-        <div className="mt-6 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 flex items-center gap-3">
-          <CalendarCheck className="h-5 w-5 text-zinc-400 dark:text-zinc-500 shrink-0" />
-          <p className="text-sm text-zinc-600 dark:text-zinc-300">
-            {hasClasses
-              ? 'Your attendance stats update automatically whenever you mark a lecture.'
-              : 'Join a class using the invite code from your CR to start tracking attendance.'}
-          </p>
-        </div>
+        <p className="mt-10 text-center text-[11px] font-mono text-[var(--muted)] tracking-wide">
+          {hasClasses
+            ? 'Grouped subject averages update in real time as you mark attendance.'
+            : 'Ask your CR for your class invite code to join.'}
+        </p>
       </main>
     </div>
   )
