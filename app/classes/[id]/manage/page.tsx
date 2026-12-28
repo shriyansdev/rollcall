@@ -5,6 +5,7 @@ import { ArrowLeft, Shield } from 'lucide-react'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { TimetableImporter } from '@/components/TimetableImporter'
 import { TimetableManager } from '@/components/TimetableManager'
+import { AddExtraLecture } from '@/components/AddExtraLecture'
 import {
   AttendanceTracker,
   type LectureItem,
@@ -130,7 +131,7 @@ export default async function ManageClassPage({
   })
 
   return (
-    <div className=" min-h-screen text-zinc-900 dark:text-zinc-100">
+    <div className="min-h-screen text-zinc-900 dark:text-zinc-100">
       <header className="sticky top-0 z-30 bg-white/80 dark:bg-zinc-900/80 backdrop-blur-md border-b border-zinc-200/80 dark:border-zinc-800/80">
         <div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between">
           <Link
@@ -156,7 +157,7 @@ export default async function ManageClassPage({
               </span>
             </div>
             <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1">
-              Manage invite codes, holidays, cancelled lectures, and the class timetable.
+              Manage invite codes, holidays, extra or cancelled lectures, and the class timetable.
             </p>
           </div>
 
@@ -170,11 +171,18 @@ export default async function ManageClassPage({
           </div>
         </div>
 
-        {/* Section 1: Holidays & Cancelled Lectures */}
+        {/* Section 1: Holidays, Extra & Cancelled Lectures */}
         <section className="space-y-3">
-          <h2 className="text-lg font-semibold tracking-tight">
-            Holidays & cancelled lectures
-          </h2>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-lg font-semibold tracking-tight">
+              Holidays, extra & cancelled lectures
+            </h2>
+            <AddExtraLecture
+              classId={classId}
+              selectedDate={selectedDate}
+              subjects={subjects || []}
+            />
+          </div>
           <AttendanceTracker
             classId={classId}
             selectedDate={selectedDate}

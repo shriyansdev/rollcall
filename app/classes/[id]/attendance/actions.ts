@@ -213,3 +213,58 @@ export async function markAllPresent(classId: string, lectureIds: string[]) {
 export async function markAllAbsent(classId: string, lectureIds: string[]) {
   return markAllStatus(classId, lectureIds, 'absent')
 }
+
+export async function addExtraLecture(
+  classId: string,
+  input: {
+    subjectId: string
+    lectureDate: string
+    startTime: string
+    endTime: string
+    room?: string | null
+    batch?: string | null
+  }
+) {
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+
+  if (!user) return { error: 'Not authenticated' }
+
+  // Verify CR / rep membership for this class
+  const { data: member } = await supabase
+    .from('class_members')
+    .select('role')
+    .eq('class_id', classId)
+    .eq('user_id', user.id)
+    .maybeSingle()
+
+  if (member?.role !== 'rep') {
+    return { error: 'Only CRs can add extra lectures.' }
+  }
+
+  if (!input.subjectId || !input.lectureDate || !input.startTime || !input.endTime) {
+    return { error: 'Subject, date, start time, and end time are required.' }
+  }
+
+  const { error } = await supabase.from('lectures').insert({
+    class_id: classId,
+    subject_id: input.subjectId,
+    lecture_date: input.lectureDate,
+    start_time: input.startTime,
+    end_time: input.endTime,
+    room: input.room?.trim() || null,
+    batch: input.batch?.trim() || null,
+    is_cancelled: false,
+  })
+
+  if (error) return { error: error.message }
+
+  revalidatePath(`/classes/${classId}/attendance`)
+  revalidatePath(`/classes/${classId}/manage`)
+  revalidatePath(`/classes/${classId}/summary`)
+  revalidatePath(`/classes/${classId}/leaderboard`)
+  revalidatePath('/dashboard')
+  return { success: true }
+}
