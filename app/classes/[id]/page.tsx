@@ -98,11 +98,11 @@ export default async function ClassDetailPage({
         </div>
       </header>
 
-      <main className="max-w-5xl w-full mx-auto px-5 py-9 flex-1 space-y-7">
+      <main className="max-w-5xl w-full mx-auto px-5 py-9 flex-1 space-y-6">
         {/* Editorial Header */}
-        <div className="flex flex-wrap items-end justify-between gap-5 pb-6 border-b border-[var(--line)]">
-          <div>
-            <div className="flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.12em] text-[var(--muted)] mb-2">
+        <div className="flex items-end justify-between gap-3 pb-6 border-b border-[var(--line)]">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.12em] text-[var(--muted)] mb-2 flex-wrap">
               {isRep ? (
                 <span className="inline-flex items-center gap-1 text-blue-600 dark:text-blue-400">
                   <Shield className="h-3 w-3" /> CR
@@ -124,23 +124,25 @@ export default async function ClassDetailPage({
               <span>{cls.academic_year}</span>
             </div>
 
-            <h1 className="text-3xl font-semibold tracking-[-0.03em]">
+            <h1 className="text-3xl font-semibold tracking-[-0.03em] truncate">
               {cls.name}
             </h1>
           </div>
 
-          <BatchSelector
-            classId={classId}
-            currentBatch={membership.batch || null}
-            availableBatches={availableBatches}
-          />
+          <div className="shrink-0">
+            <BatchSelector
+              classId={classId}
+              currentBatch={membership.batch || null}
+              availableBatches={availableBatches}
+            />
+          </div>
         </div>
 
         {/* Action Navigation Strip */}
-        <nav className="flex flex-wrap items-center gap-2">
+        <nav className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
           <Link
             href={`/classes/${classId}/attendance`}
-            className="inline-flex items-center gap-1.5 text-xs font-medium bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 px-4 py-2 rounded-xl hover:opacity-90 active:scale-[0.97] transition-all touch-manipulation"
+            className="col-span-2 sm:col-span-1 inline-flex items-center justify-center sm:justify-start gap-1.5 text-xs font-medium bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 px-4 py-2.5 sm:py-2 rounded-xl hover:opacity-90 active:scale-[0.97] transition-all touch-manipulation whitespace-nowrap"
           >
             <CalendarCheck className="h-3.5 w-3.5" />
             Mark attendance
@@ -148,7 +150,7 @@ export default async function ClassDetailPage({
 
           <Link
             href={`/classes/${classId}/summary`}
-            className="surface-card inline-flex items-center gap-1.5 text-xs font-medium text-[var(--muted)] hover:text-[var(--ink)] px-3.5 py-2 rounded-xl hover:border-blue-500/40 active:scale-[0.97] transition-all touch-manipulation"
+            className="surface-card inline-flex items-center justify-center sm:justify-start gap-1.5 text-xs font-medium text-[var(--muted)] hover:text-[var(--ink)] px-3.5 py-2.5 sm:py-2 rounded-xl hover:border-blue-500/40 active:scale-[0.97] transition-all touch-manipulation whitespace-nowrap"
           >
             <BarChart3 className="h-3.5 w-3.5" />
             Summary
@@ -156,7 +158,7 @@ export default async function ClassDetailPage({
 
           <Link
             href={`/classes/${classId}/leaderboard`}
-            className="surface-card inline-flex items-center gap-1.5 text-xs font-medium text-[var(--muted)] hover:text-[var(--ink)] px-3.5 py-2 rounded-xl hover:border-blue-500/40 active:scale-[0.97] transition-all touch-manipulation"
+            className="surface-card inline-flex items-center justify-center sm:justify-start gap-1.5 text-xs font-medium text-[var(--muted)] hover:text-[var(--ink)] px-3.5 py-2.5 sm:py-2 rounded-xl hover:border-blue-500/40 active:scale-[0.97] transition-all touch-manipulation whitespace-nowrap"
           >
             <Trophy className="h-3.5 w-3.5" />
             Leaderboard
@@ -165,7 +167,7 @@ export default async function ClassDetailPage({
           {isRep && (
             <Link
               href={`/classes/${classId}/manage`}
-              className="surface-card inline-flex items-center gap-1.5 text-xs font-medium text-[var(--muted)] hover:text-blue-600 dark:hover:text-blue-400 px-3.5 py-2 rounded-xl hover:border-blue-500/40 active:scale-[0.97] transition-all touch-manipulation"
+              className="surface-card col-span-2 sm:col-span-1 inline-flex items-center justify-center sm:justify-start gap-1.5 text-xs font-medium text-[var(--muted)] hover:text-blue-600 dark:hover:text-blue-400 px-3.5 py-2.5 sm:py-2 rounded-xl hover:border-blue-500/40 active:scale-[0.97] transition-all touch-manipulation whitespace-nowrap"
             >
               <Shield className="h-3.5 w-3.5" />
               CR Panel

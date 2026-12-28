@@ -235,63 +235,67 @@ export function AttendanceTracker({
   return (
     <div className="space-y-4">
       {/* Slim Command Bar: Date Navigation + Counters + Bulk/Holiday Actions */}
-      <div className="surface-card rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => goToDate(shiftDate(selectedDate, -1))}
-            className="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1.5 rounded-lg border border-[var(--line)] hover:bg-black/5 dark:hover:bg-white/5 active:scale-[0.95] transition-all touch-manipulation cursor-pointer"
-          >
-            <ChevronLeft className="h-3.5 w-3.5" />
-            Prev
-          </button>
+      <div className="surface-card rounded-2xl px-4 py-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 min-w-0">
+          <div className="flex items-center justify-between sm:justify-start gap-2">
+            <button
+              type="button"
+              onClick={() => goToDate(shiftDate(selectedDate, -1))}
+              className="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1.5 rounded-lg border border-[var(--line)] hover:bg-black/5 dark:hover:bg-white/5 active:scale-[0.95] transition-all touch-manipulation cursor-pointer shrink-0"
+            >
+              <ChevronLeft className="h-3.5 w-3.5" />
+              Prev
+            </button>
 
-          <div className="flex items-center gap-2 px-1">
-            <span className="text-sm font-medium tracking-[-0.01em] tabular">
+            <span className="text-sm font-medium tracking-[-0.01em] tabular whitespace-nowrap px-1">
               {formatDisplayDate(selectedDate)}
             </span>
-            <input
-              type="date"
-              value={selectedDate}
-              max={lockFuture ? todayIST : undefined}
-              onChange={(e) => e.target.value && goToDate(e.target.value)}
-              className="text-xs font-mono rounded-lg border border-[var(--line)] bg-transparent px-2 py-1 text-[var(--muted)] outline-none touch-manipulation cursor-pointer"
-            />
+
+            <button
+              type="button"
+              disabled={lockFuture && (isToday || isFutureDate)}
+              onClick={() => goToDate(shiftDate(selectedDate, 1))}
+              className="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1.5 rounded-lg border border-[var(--line)] hover:bg-black/5 dark:hover:bg-white/5 active:scale-[0.95] transition-all touch-manipulation cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed shrink-0"
+            >
+              Next
+              <ChevronRight className="h-3.5 w-3.5" />
+            </button>
           </div>
 
-          <button
-            type="button"
-            disabled={lockFuture && (isToday || isFutureDate)}
-            onClick={() => goToDate(shiftDate(selectedDate, 1))}
-            className="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1.5 rounded-lg border border-[var(--line)] hover:bg-black/5 dark:hover:bg-white/5 active:scale-[0.95] transition-all touch-manipulation cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
-          >
-            Next
-            <ChevronRight className="h-3.5 w-3.5" />
-          </button>
+          <input
+            type="date"
+            value={selectedDate}
+            max={lockFuture ? todayIST : undefined}
+            onChange={(e) => e.target.value && goToDate(e.target.value)}
+            className="w-full sm:w-auto text-xs font-mono rounded-lg border border-[var(--line)] bg-transparent px-2.5 py-1.5 text-[var(--muted)] outline-none touch-manipulation cursor-pointer"
+          />
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2">
           {mode === 'mark' && activeLectures.length > 0 && (
-            <span className="hidden sm:inline-flex items-center gap-2 text-[11px] font-mono text-[var(--muted)] mr-1 tabular">
-              <span className="text-emerald-600 dark:text-emerald-400">
-                {presentCount}P
+            <span className="inline-flex items-center justify-between sm:justify-start gap-2 text-[11px] font-mono text-[var(--muted)] px-1 sm:mr-1 tabular">
+              <span className="sm:hidden uppercase tracking-[0.1em]">Status</span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="text-emerald-600 dark:text-emerald-400">
+                  {presentCount}P
+                </span>
+                <span>/</span>
+                <span className="text-red-500 dark:text-red-400">
+                  {absentCount}A
+                </span>
+                <span>/</span>
+                <span>{activeLectures.length} total</span>
               </span>
-              <span>/</span>
-              <span className="text-red-500 dark:text-red-400">
-                {absentCount}A
-              </span>
-              <span>/</span>
-              <span>{activeLectures.length} total</span>
             </span>
           )}
 
           {mode === 'mark' && !isFutureDate && activeLectures.length > 0 && (
-            <>
+            <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
               <button
                 type="button"
                 disabled={markingAll !== null || allMarkedAbsent}
                 onClick={handleMarkAllAbsent}
-                className={`inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-xl border transition-all touch-manipulation active:scale-[0.96] cursor-pointer disabled:cursor-not-allowed ${
+                className={`w-full sm:w-auto inline-flex items-center justify-center gap-1.5 text-xs font-medium px-3 py-2 rounded-xl border transition-all touch-manipulation active:scale-[0.96] cursor-pointer disabled:cursor-not-allowed whitespace-nowrap ${
                   allMarkedAbsent
                     ? 'bg-red-500/10 border-red-500/30 text-red-600 dark:text-red-400'
                     : 'border-[var(--line)] text-[var(--muted)] hover:bg-red-500/10 hover:border-red-500/50 hover:text-red-600 dark:hover:text-red-400'
@@ -309,7 +313,7 @@ export function AttendanceTracker({
                 type="button"
                 disabled={markingAll !== null || allMarkedPresent}
                 onClick={handleMarkAllPresent}
-                className={`inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-xl border transition-all touch-manipulation active:scale-[0.96] cursor-pointer disabled:cursor-not-allowed ${
+                className={`w-full sm:w-auto inline-flex items-center justify-center gap-1.5 text-xs font-medium px-3 py-2 rounded-xl border transition-all touch-manipulation active:scale-[0.96] cursor-pointer disabled:cursor-not-allowed whitespace-nowrap ${
                   allMarkedPresent
                     ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400'
                     : 'bg-zinc-950 dark:bg-white border-transparent text-white dark:text-zinc-950 hover:bg-emerald-500/15 hover:border-emerald-500/60 hover:text-emerald-700 dark:hover:text-emerald-300'
@@ -322,7 +326,7 @@ export function AttendanceTracker({
                 )}
                 {allMarkedPresent ? 'All present' : 'Mark all present'}
               </button>
-            </>
+            </div>
           )}
 
           {mode === 'manage' && isRep && localLectures.length > 0 && (
@@ -330,7 +334,7 @@ export function AttendanceTracker({
               type="button"
               disabled={busyId === 'day'}
               onClick={handleToggleDay}
-              className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-xl border border-[var(--line)] text-[var(--muted)] hover:border-amber-500/60 hover:text-amber-600 dark:hover:text-amber-400 active:scale-[0.96] transition-all touch-manipulation cursor-pointer disabled:opacity-50"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 text-xs font-medium px-3 py-2 rounded-xl border border-[var(--line)] text-[var(--muted)] hover:border-amber-500/60 hover:text-amber-600 dark:hover:text-amber-400 active:scale-[0.96] transition-all touch-manipulation cursor-pointer disabled:opacity-50 whitespace-nowrap"
             >
               {busyId === 'day' ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
