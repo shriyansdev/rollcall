@@ -100,21 +100,46 @@ export default async function AttendancePage({
       .eq('day_of_week', dayOfWeek)
 
     if (daySlots && daySlots.length > 0) {
-      const rows = daySlots.map((s) => ({
-        class_id: classId,
-        subject_id: s.subject_id,
-        timetable_slot_id: s.id,
-        lecture_date: selectedDate,
-        start_time: s.start_time,
-        end_time: s.end_time,
-        room: s.room,
-        batch: s.batch,
-      }))
+      const { data: existingLectures } = await supabase
+        .from('lectures')
+        .select('timetable_slot_id, subject_id, start_time, batch')
+        .eq('class_id', classId)
+        .eq('lecture_date', selectedDate)
 
-      await supabase.from('lectures').upsert(rows, {
-        onConflict: 'timetable_slot_id,lecture_date',
-        ignoreDuplicates: true,
-      })
+      const existingKeys = new Set(
+        (existingLectures || []).map(
+          (l) => `${l.subject_id}|${l.start_time}|${l.batch || ''}`
+        )
+      )
+      const existingSlotIds = new Set(
+        (existingLectures || [])
+          .map((l) => l.timetable_slot_id)
+          .filter(Boolean)
+      )
+
+      const missingSlots = daySlots.filter(
+        (s) =>
+          !existingSlotIds.has(s.id) &&
+          !existingKeys.has(`${s.subject_id}|${s.start_time}|${s.batch || ''}`)
+      )
+
+      if (missingSlots.length > 0) {
+        const rows = missingSlots.map((s) => ({
+          class_id: classId,
+          subject_id: s.subject_id,
+          timetable_slot_id: s.id,
+          lecture_date: selectedDate,
+          start_time: s.start_time,
+          end_time: s.end_time,
+          room: s.room,
+          batch: s.batch,
+        }))
+
+        await supabase.from('lectures').upsert(rows, {
+          onConflict: 'timetable_slot_id,lecture_date',
+          ignoreDuplicates: true,
+        })
+      }
     }
 
     // 4. Fetch dated lectures for this date

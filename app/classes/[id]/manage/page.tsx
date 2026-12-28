@@ -147,24 +147,47 @@ export default async function ManageClassPage({
     }
   )
 
-  // Auto-generate lectures for selected date so CR can cancel/mark holiday
+  // Auto-generate lectures for selected date without duplicating orphaned/recreated slots
   const dayOfWeek = getIsoDayOfWeek(selectedDate)
   const daySlots = normalizedSlots.filter((s) => s.day_of_week === dayOfWeek)
 
   if (daySlots.length > 0) {
-    await supabase.from('lectures').upsert(
-      daySlots.map((s) => ({
-        class_id: classId,
-        subject_id: s.subject_id,
-        timetable_slot_id: s.id,
-        lecture_date: selectedDate,
-        start_time: s.start_time,
-        end_time: s.end_time,
-        room: s.room,
-        batch: s.batch,
-      })),
-      { onConflict: 'timetable_slot_id,lecture_date', ignoreDuplicates: true }
+    const { data: existingLectures } = await supabase
+      .from('lectures')
+      .select('timetable_slot_id, subject_id, start_time, batch')
+      .eq('class_id', classId)
+      .eq('lecture_date', selectedDate)
+
+    const existingKeys = new Set(
+      (existingLectures || []).map(
+        (l) => `${l.subject_id}|${l.start_time}|${l.batch || ''}`
+      )
     )
+    const existingSlotIds = new Set(
+      (existingLectures || []).map((l) => l.timetable_slot_id).filter(Boolean)
+    )
+
+    const missingSlots = daySlots.filter(
+      (s) =>
+        !existingSlotIds.has(s.id) &&
+        !existingKeys.has(`${s.subject_id}|${s.start_time}|${s.batch || ''}`)
+    )
+
+    if (missingSlots.length > 0) {
+      await supabase.from('lectures').upsert(
+        missingSlots.map((s) => ({
+          class_id: classId,
+          subject_id: s.subject_id,
+          timetable_slot_id: s.id,
+          lecture_date: selectedDate,
+          start_time: s.start_time,
+          end_time: s.end_time,
+          room: s.room,
+          batch: s.batch,
+        })),
+        { onConflict: 'timetable_slot_id,lecture_date', ignoreDuplicates: true }
+      )
+    }
   }
 
   const { data: lecturesData } = await supabase
