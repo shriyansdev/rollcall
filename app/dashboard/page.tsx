@@ -239,17 +239,9 @@ export default async function DashboardPage() {
         </div>
       </header>
 
-      <main
-        className={`w-full mx-auto px-5 py-10 flex-1 ${
-          hasClasses ? 'max-w-5xl' : 'max-w-lg flex flex-col justify-center'
-        }`}
-      >
+      <main className="max-w-5xl w-full mx-auto px-5 py-10 flex-1">
         {/* Editorial Header */}
-        <div
-          className={`flex flex-wrap items-end justify-between gap-4 pb-7 mb-8 border-b border-[var(--line)] ${
-            !hasClasses ? 'text-center justify-center' : ''
-          }`}
-        >
+        <div className="flex flex-wrap items-end justify-between gap-4 pb-7 mb-8 border-b border-[var(--line)]">
           <div>
             <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--muted)] mb-2">
               {getFormattedTodayIST()}
@@ -401,7 +393,54 @@ export default async function DashboardPage() {
             </p>
           </>
         ) : (
-          <ClassOnboarding isAdmin={false} />
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+            <div className={isAdmin ? 'lg:col-span-12' : 'lg:col-span-7'}>
+              <ClassOnboarding isAdmin={isAdmin} />
+            </div>
+
+            {!isAdmin && (
+              <div className="lg:col-span-5 surface-card rounded-2xl p-6 sm:p-7 flex flex-col justify-between">
+                <div className="space-y-4">
+                  <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--muted)]">
+                    What to expect
+                  </p>
+                  <ul className="space-y-3.5 text-sm text-[var(--muted)]">
+                    <li className="flex items-start gap-2.5">
+                      <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-blue-500 shrink-0" />
+                      <span>
+                        <strong className="text-[var(--ink)] font-medium">
+                          Daily lectures:
+                        </strong>{' '}
+                        Mark present or absent date-by-date in IST.
+                      </span>
+                    </li>
+                    <li className="flex items-start gap-2.5">
+                      <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-emerald-500 shrink-0" />
+                      <span>
+                        <strong className="text-[var(--ink)] font-medium">
+                          75% tracking:
+                        </strong>{' '}
+                        Grouped subject averages and safe-bunk counts.
+                      </span>
+                    </li>
+                    <li className="flex items-start gap-2.5">
+                      <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-amber-500 shrink-0" />
+                      <span>
+                        <strong className="text-[var(--ink)] font-medium">
+                          Batch filtering:
+                        </strong>{' '}
+                        Only your labs and tutorials count once you pick a batch.
+                      </span>
+                    </li>
+                  </ul>
+                </div>
+
+                <p className="mt-6 pt-4 border-t border-[var(--line)] text-xs text-[var(--muted)]">
+                  Don’t have a code yet? Ask your CR for your division’s 6-character code.
+                </p>
+              </div>
+            )}
+          </div>
         )}
       </main>
     </div>
