@@ -56,7 +56,10 @@ export function SuggestChangeButton({
 
   function handleOpen() {
     setExtraDate(selectedDate)
-    if (activeLectures.length > 0 && !activeLectures.some((l) => l.id === lectureId)) {
+    if (
+      activeLectures.length > 0 &&
+      !activeLectures.some((l) => l.id === lectureId)
+    ) {
       setLectureId(activeLectures[0].id)
     }
     setTab(activeLectures.length > 0 ? 'cancel' : 'extra')
@@ -115,54 +118,57 @@ export function SuggestChangeButton({
 
       {open && (
         <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-[2px]"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-6 bg-black/50 backdrop-blur-[2px]"
           onClick={() => setOpen(false)}
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full sm:max-w-md max-h-[82dvh] overflow-y-auto overscroll-contain bg-[var(--canvas)] border border-[var(--line)] rounded-t-2xl sm:rounded-2xl p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-4 shadow-2xl"
+            className="w-full sm:max-w-md max-h-[85dvh] sm:max-h-[calc(100dvh-3rem)] overflow-y-auto overscroll-contain bg-[var(--canvas)] border border-[var(--line)] rounded-t-2xl sm:rounded-2xl px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-4 shadow-2xl"
           >
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="text-base font-semibold tracking-[-0.02em]">
-                  Suggest a change
-                </h2>
-                <p className="text-xs text-[var(--muted)]">
-                  Sent to your CR for approval before updating the timetable.
-                </p>
+            <div className="sticky top-0 z-10 bg-[var(--canvas)] pt-5 pb-3 space-y-3 border-b border-[var(--line)]">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-base font-semibold tracking-[-0.02em]">
+                    Suggest a change
+                  </h2>
+                  <p className="text-xs text-[var(--muted)]">
+                    Sent to your CR for approval before updating the timetable.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setOpen(false)}
+                  aria-label="Close"
+                  className="h-8 w-8 shrink-0 inline-flex items-center justify-center rounded-lg border border-[var(--line)] text-[var(--muted)] hover:text-[var(--ink)] touch-manipulation cursor-pointer"
+                >
+                  <X className="h-4 w-4" />
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => setOpen(false)}
-                className="h-8 w-8 inline-flex items-center justify-center rounded-lg border border-[var(--line)] text-[var(--muted)] hover:text-[var(--ink)] touch-manipulation cursor-pointer"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
 
-            <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl border border-[var(--line)] bg-black/[0.02] dark:bg-white/[0.03]">
-              <button
-                type="button"
-                onClick={() => setTab('cancel')}
-                className={`py-2 text-xs font-medium rounded-lg transition-all touch-manipulation cursor-pointer ${
-                  tab === 'cancel'
-                    ? 'bg-zinc-950 dark:bg-white text-white dark:text-zinc-950'
-                    : 'text-[var(--muted)] hover:text-[var(--ink)]'
-                }`}
-              >
-                Cancel lecture
-              </button>
-              <button
-                type="button"
-                onClick={() => setTab('extra')}
-                className={`py-2 text-xs font-medium rounded-lg transition-all touch-manipulation cursor-pointer ${
-                  tab === 'extra'
-                    ? 'bg-zinc-950 dark:bg-white text-white dark:text-zinc-950'
-                    : 'text-[var(--muted)] hover:text-[var(--ink)]'
-                }`}
-              >
-                Extra lecture
-              </button>
+              <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl border border-[var(--line)] bg-black/[0.02] dark:bg-white/[0.03]">
+                <button
+                  type="button"
+                  onClick={() => setTab('cancel')}
+                  className={`py-2 text-xs font-medium rounded-lg transition-all touch-manipulation cursor-pointer ${
+                    tab === 'cancel'
+                      ? 'bg-zinc-950 dark:bg-white text-white dark:text-zinc-950'
+                      : 'text-[var(--muted)] hover:text-[var(--ink)]'
+                  }`}
+                >
+                  Cancel lecture
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setTab('extra')}
+                  className={`py-2 text-xs font-medium rounded-lg transition-all touch-manipulation cursor-pointer ${
+                    tab === 'extra'
+                      ? 'bg-zinc-950 dark:bg-white text-white dark:text-zinc-950'
+                      : 'text-[var(--muted)] hover:text-[var(--ink)]'
+                  }`}
+                >
+                  Extra lecture
+                </button>
+              </div>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-3.5">
@@ -300,7 +306,9 @@ export function SuggestChangeButton({
                     disabled={submitting}
                     className="w-full min-h-[42px] inline-flex items-center justify-center gap-2 rounded-xl bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 text-xs font-medium hover:opacity-90 active:scale-[0.98] transition-all touch-manipulation cursor-pointer disabled:opacity-50"
                   >
-                    {submitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                    {submitting && (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    )}
                     Send for CR approval
                   </button>
                 </>
