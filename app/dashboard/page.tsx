@@ -372,7 +372,7 @@ export default async function DashboardPage() {
                     )}
                   </div>
 
-                  {m.role === 'rep' && (
+                  {cls.invite_code && (
                     <div className="mt-5 pt-3.5 border-t border-[var(--line)] flex items-center justify-between">
                       <span className="text-[11px] uppercase tracking-wider font-mono text-[var(--muted)]">
                         Invite code
