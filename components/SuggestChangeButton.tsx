@@ -110,22 +110,22 @@ export function SuggestChangeButton({
     open && mounted
       ? createPortal(
           <div
-            className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center sm:p-6 bg-black/60 backdrop-blur-[2px]"
+            className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center sm:p-6 bg-black/50 backdrop-blur-[2px]"
             onClick={() => setOpen(false)}
           >
             <div
               role="dialog"
               aria-modal="true"
               onClick={(e) => e.stopPropagation()}
-              className="w-full sm:max-w-md max-h-[85dvh] sm:max-h-[calc(100dvh-3rem)] flex flex-col overflow-hidden bg-zinc-950 dark:bg-zinc-950 text-white border border-white/15 rounded-t-2xl sm:rounded-2xl shadow-2xl"
+              className="surface-card w-full sm:max-w-md max-h-[85dvh] sm:max-h-[calc(100dvh-3rem)] flex flex-col overflow-hidden bg-[var(--canvas)] text-[var(--ink)] border border-[var(--line)] rounded-t-2xl sm:rounded-2xl shadow-2xl"
             >
-              <div className="shrink-0 px-5 pt-5 pb-3.5 space-y-3 border-b border-white/10">
+              <div className="shrink-0 px-5 pt-5 pb-3.5 space-y-3 border-b border-[var(--line)]">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <h2 className="text-base font-semibold tracking-[-0.02em]">
                       Suggest a change
                     </h2>
-                    <p className="text-xs text-zinc-400">
+                    <p className="text-xs text-[var(--muted)]">
                       Sent to your CR for approval before updating the timetable.
                     </p>
                   </div>
@@ -133,20 +133,20 @@ export function SuggestChangeButton({
                     type="button"
                     onClick={() => setOpen(false)}
                     aria-label="Close"
-                    className="h-8 w-8 shrink-0 inline-flex items-center justify-center rounded-lg border border-white/15 text-zinc-400 hover:text-white touch-manipulation cursor-pointer"
+                    className="h-8 w-8 shrink-0 inline-flex items-center justify-center rounded-lg border border-[var(--line)] text-[var(--muted)] hover:text-[var(--ink)] hover:bg-black/5 dark:hover:bg-white/5 touch-manipulation cursor-pointer"
                   >
                     <X className="h-4 w-4" />
                   </button>
                 </div>
 
-                <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl border border-white/10 bg-white/[0.03]">
+                <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl border border-[var(--line)] bg-black/[0.02] dark:bg-white/[0.03]">
                   <button
                     type="button"
                     onClick={() => setTab('cancel')}
                     className={`py-2 text-xs font-medium rounded-lg transition-all touch-manipulation cursor-pointer ${
                       tab === 'cancel'
-                        ? 'bg-white text-zinc-950'
-                        : 'text-zinc-400 hover:text-white'
+                        ? 'bg-zinc-950 dark:bg-white text-white dark:text-zinc-950'
+                        : 'text-[var(--muted)] hover:text-[var(--ink)]'
                     }`}
                   >
                     Cancel lecture
@@ -156,8 +156,8 @@ export function SuggestChangeButton({
                     onClick={() => setTab('extra')}
                     className={`py-2 text-xs font-medium rounded-lg transition-all touch-manipulation cursor-pointer ${
                       tab === 'extra'
-                        ? 'bg-white text-zinc-950'
-                        : 'text-zinc-400 hover:text-white'
+                        ? 'bg-zinc-950 dark:bg-white text-white dark:text-zinc-950'
+                        : 'text-[var(--muted)] hover:text-[var(--ink)]'
                     }`}
                   >
                     Extra lecture
@@ -171,19 +171,19 @@ export function SuggestChangeButton({
               >
                 {tab === 'cancel' ? (
                   activeLectures.length === 0 ? (
-                    <p className="text-xs text-zinc-400 py-4 text-center">
+                    <p className="text-xs text-[var(--muted)] py-4 text-center">
                       No active lectures scheduled on this date to cancel.
                     </p>
                   ) : (
                     <label className="block space-y-1.5">
-                      <span className="text-[11px] font-mono uppercase tracking-wider text-zinc-400">
+                      <span className="text-[11px] font-mono uppercase tracking-wider text-[var(--muted)]">
                         Lecture ({selectedDate})
                       </span>
                       <select
                         value={lectureId}
                         onChange={(e) => setLectureId(e.target.value)}
                         required
-                        className="w-full rounded-xl border border-white/15 bg-zinc-900 px-3 py-2.5 text-base sm:text-sm text-white outline-none focus:border-blue-400"
+                        className="w-full rounded-xl border border-[var(--line)] bg-[var(--canvas)] px-3 py-2.5 text-base sm:text-sm text-[var(--ink)] outline-none focus:border-blue-500/60"
                       >
                         {activeLectures.map((l) => (
                           <option key={l.id} value={l.id}>
@@ -197,14 +197,14 @@ export function SuggestChangeButton({
                 ) : (
                   <>
                     <label className="block space-y-1.5">
-                      <span className="text-[11px] font-mono uppercase tracking-wider text-zinc-400">
+                      <span className="text-[11px] font-mono uppercase tracking-wider text-[var(--muted)]">
                         Subject
                       </span>
                       <select
                         value={subjectId}
                         onChange={(e) => setSubjectId(e.target.value)}
                         required
-                        className="w-full rounded-xl border border-white/15 bg-zinc-900 px-3 py-2.5 text-base sm:text-sm text-white outline-none focus:border-blue-400"
+                        className="w-full rounded-xl border border-[var(--line)] bg-[var(--canvas)] px-3 py-2.5 text-base sm:text-sm text-[var(--ink)] outline-none focus:border-blue-500/60"
                       >
                         {subjects.map((s) => (
                           <option key={s.id} value={s.id}>
@@ -215,7 +215,7 @@ export function SuggestChangeButton({
                     </label>
 
                     <label className="block space-y-1.5">
-                      <span className="text-[11px] font-mono uppercase tracking-wider text-zinc-400">
+                      <span className="text-[11px] font-mono uppercase tracking-wider text-[var(--muted)]">
                         Date
                       </span>
                       <input
@@ -223,13 +223,13 @@ export function SuggestChangeButton({
                         value={extraDate}
                         onChange={(e) => setExtraDate(e.target.value)}
                         required
-                        className="w-full rounded-xl border border-white/15 bg-zinc-900 px-3 py-2.5 text-base sm:text-sm text-white outline-none focus:border-blue-400"
+                        className="w-full rounded-xl border border-[var(--line)] bg-transparent px-3 py-2.5 text-base sm:text-sm text-[var(--ink)] outline-none focus:border-blue-500/60"
                       />
                     </label>
 
                     <div className="grid grid-cols-2 gap-2.5">
                       <label className="block space-y-1.5">
-                        <span className="text-[11px] font-mono uppercase tracking-wider text-zinc-400">
+                        <span className="text-[11px] font-mono uppercase tracking-wider text-[var(--muted)]">
                           Start
                         </span>
                         <input
@@ -237,11 +237,11 @@ export function SuggestChangeButton({
                           value={startTime}
                           onChange={(e) => setStartTime(e.target.value)}
                           required
-                          className="w-full rounded-xl border border-white/15 bg-zinc-900 px-3 py-2.5 text-base sm:text-sm text-white outline-none focus:border-blue-400"
+                          className="w-full rounded-xl border border-[var(--line)] bg-transparent px-3 py-2.5 text-base sm:text-sm text-[var(--ink)] outline-none focus:border-blue-500/60"
                         />
                       </label>
                       <label className="block space-y-1.5">
-                        <span className="text-[11px] font-mono uppercase tracking-wider text-zinc-400">
+                        <span className="text-[11px] font-mono uppercase tracking-wider text-[var(--muted)]">
                           End
                         </span>
                         <input
@@ -249,14 +249,14 @@ export function SuggestChangeButton({
                           value={endTime}
                           onChange={(e) => setEndTime(e.target.value)}
                           required
-                          className="w-full rounded-xl border border-white/15 bg-zinc-900 px-3 py-2.5 text-base sm:text-sm text-white outline-none focus:border-blue-400"
+                          className="w-full rounded-xl border border-[var(--line)] bg-transparent px-3 py-2.5 text-base sm:text-sm text-[var(--ink)] outline-none focus:border-blue-500/60"
                         />
                       </label>
                     </div>
 
                     <div className="grid grid-cols-2 gap-2.5">
                       <label className="block space-y-1.5">
-                        <span className="text-[11px] font-mono uppercase tracking-wider text-zinc-400">
+                        <span className="text-[11px] font-mono uppercase tracking-wider text-[var(--muted)]">
                           Room (optional)
                         </span>
                         <input
@@ -264,11 +264,11 @@ export function SuggestChangeButton({
                           value={room}
                           onChange={(e) => setRoom(e.target.value)}
                           placeholder="e.g. 520"
-                          className="w-full rounded-xl border border-white/15 bg-zinc-900 px-3 py-2.5 text-base sm:text-sm text-white outline-none focus:border-blue-400"
+                          className="w-full rounded-xl border border-[var(--line)] bg-transparent px-3 py-2.5 text-base sm:text-sm text-[var(--ink)] outline-none focus:border-blue-500/60"
                         />
                       </label>
                       <label className="block space-y-1.5">
-                        <span className="text-[11px] font-mono uppercase tracking-wider text-zinc-400">
+                        <span className="text-[11px] font-mono uppercase tracking-wider text-[var(--muted)]">
                           Batch (optional)
                         </span>
                         <input
@@ -276,7 +276,7 @@ export function SuggestChangeButton({
                           value={batch}
                           onChange={(e) => setBatch(e.target.value)}
                           placeholder="e.g. Batch 2"
-                          className="w-full rounded-xl border border-white/15 bg-zinc-900 px-3 py-2.5 text-base sm:text-sm text-white outline-none focus:border-blue-400"
+                          className="w-full rounded-xl border border-[var(--line)] bg-transparent px-3 py-2.5 text-base sm:text-sm text-[var(--ink)] outline-none focus:border-blue-500/60"
                         />
                       </label>
                     </div>
@@ -286,7 +286,7 @@ export function SuggestChangeButton({
                 {(tab === 'extra' || activeLectures.length > 0) && (
                   <>
                     <label className="block space-y-1.5">
-                      <span className="text-[11px] font-mono uppercase tracking-wider text-zinc-400">
+                      <span className="text-[11px] font-mono uppercase tracking-wider text-[var(--muted)]">
                         Note (optional)
                       </span>
                       <input
@@ -294,14 +294,14 @@ export function SuggestChangeButton({
                         value={note}
                         onChange={(e) => setNote(e.target.value)}
                         placeholder="e.g. Prof posted on WhatsApp group"
-                        className="w-full rounded-xl border border-white/15 bg-zinc-900 px-3 py-2.5 text-base sm:text-sm text-white outline-none focus:border-blue-400"
+                        className="w-full rounded-xl border border-[var(--line)] bg-transparent px-3 py-2.5 text-base sm:text-sm text-[var(--ink)] outline-none focus:border-blue-500/60"
                       />
                     </label>
 
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="w-full min-h-[42px] inline-flex items-center justify-center gap-2 rounded-xl bg-white text-zinc-950 text-xs font-medium hover:opacity-90 active:scale-[0.98] transition-all touch-manipulation cursor-pointer disabled:opacity-50"
+                      className="w-full min-h-[42px] inline-flex items-center justify-center gap-2 rounded-xl bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 text-xs font-medium hover:opacity-90 active:scale-[0.98] transition-all touch-manipulation cursor-pointer disabled:opacity-50"
                     >
                       {submitting && (
                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
