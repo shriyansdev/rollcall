@@ -95,7 +95,7 @@ export default async function ManageClassPage({
           room,
           batch,
           note,
-          profiles:requested_by ( full_name ),
+          profiles:requested_by ( full_name, email ),
           subjects ( name, short_name ),
           lectures ( start_time, end_time, room, batch, subjects ( name, short_name ) )
         `)
@@ -123,7 +123,8 @@ export default async function ManageClassPage({
       return {
         id: r.id,
         type: r.type,
-        requesterName: prof?.full_name || 'Student',
+        requesterName:
+          prof?.full_name?.trim() || prof?.email?.split('@')[0] || 'Student',
         subjectName:
           directSub?.short_name ||
           directSub?.name ||
