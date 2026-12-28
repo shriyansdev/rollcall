@@ -47,6 +47,16 @@ export default async function ClassDetailPage({
 
   const isRep = membership.role === 'rep'
 
+  let pendingCount = 0
+  if (isRep) {
+    const { count } = await supabase
+      .from('change_requests')
+      .select('id', { count: 'exact', head: true })
+      .eq('class_id', classId)
+      .eq('status', 'pending')
+    pendingCount = count || 0
+  }
+
   // Fetch subjects & timetable slots
   const [{ data: subjects }, { data: slots }] = await Promise.all([
     supabase
@@ -170,7 +180,12 @@ export default async function ClassDetailPage({
               className="surface-card col-span-2 sm:col-span-1 inline-flex items-center justify-center sm:justify-start gap-1.5 text-xs font-medium text-[var(--muted)] hover:text-blue-600 dark:hover:text-blue-400 px-3.5 py-2.5 sm:py-2 rounded-xl hover:border-blue-500/40 active:scale-[0.97] transition-all touch-manipulation whitespace-nowrap"
             >
               <Shield className="h-3.5 w-3.5" />
-              CR Panel
+              <span>CR Panel</span>
+              {pendingCount > 0 && (
+                <span className="ml-0.5 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[10px] font-mono font-semibold tabular">
+                  {pendingCount}
+                </span>
+              )}
             </Link>
           )}
         </nav>

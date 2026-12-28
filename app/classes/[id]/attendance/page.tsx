@@ -4,6 +4,7 @@ import { createClient } from '@/utils/supabase/server'
 import { ArrowLeft, Shield, GraduationCap } from 'lucide-react'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { BatchSelector } from '@/components/BatchSelector'
+import { SuggestChangeButton } from '@/components/SuggestChangeButton'
 import {
   AttendanceTracker,
   type LectureItem,
@@ -63,11 +64,18 @@ export default async function AttendancePage({
   const isRep = membership.role === 'rep'
 
   // 2. Check if this class uses batches and enforce selection
-  const { data: batchRows } = await supabase
-    .from('timetable_slots')
-    .select('batch')
-    .eq('class_id', classId)
-    .not('batch', 'is', null)
+  const [{ data: batchRows }, { data: subjects }] = await Promise.all([
+    supabase
+      .from('timetable_slots')
+      .select('batch')
+      .eq('class_id', classId)
+      .not('batch', 'is', null),
+    supabase
+      .from('subjects')
+      .select('id, name, short_name, type')
+      .eq('class_id', classId)
+      .order('name'),
+  ])
 
   const availableBatches = Array.from(
     new Set(
@@ -170,7 +178,17 @@ export default async function AttendancePage({
             <ArrowLeft className="h-3.5 w-3.5" />
             {cls.name}
           </Link>
-          <ThemeToggle />
+          <div className="flex items-center gap-2">
+            {!isRep && !needsBatch && (
+              <SuggestChangeButton
+                classId={classId}
+                selectedDate={selectedDate}
+                lectures={lectures}
+                subjects={subjects || []}
+              />
+            )}
+            <ThemeToggle />
+          </div>
         </div>
       </header>
 

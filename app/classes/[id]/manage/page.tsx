@@ -10,6 +10,10 @@ import {
   AttendanceTracker,
   type LectureItem,
 } from '@/components/AttendanceTracker'
+import {
+  PendingRequestsButton,
+  type PendingRequestItem,
+} from '@/components/PendingRequestsButton'
 
 function getTodayIST() {
   return new Intl.DateTimeFormat('en-CA', {
@@ -66,25 +70,75 @@ export default async function ManageClassPage({
     : membership.classes
   if (!cls) redirect('/dashboard')
 
-  // Fetch subjects & all timetable slots (unfiltered for CR management)
-  const [{ data: subjects }, { data: slots }] = await Promise.all([
-    supabase
-      .from('subjects')
-      .select('id, name, short_name, type')
-      .eq('class_id', classId)
-      .order('name'),
-    supabase
-      .from('timetable_slots')
-      .select(
-        'id, subject_id, day_of_week, start_time, end_time, room, batch, subjects ( name, short_name, type )'
-      )
-      .eq('class_id', classId),
-  ])
+  // Fetch subjects, all timetable slots, and pending student change requests
+  const [{ data: subjects }, { data: slots }, { data: pendingRows }] =
+    await Promise.all([
+      supabase
+        .from('subjects')
+        .select('id, name, short_name, type')
+        .eq('class_id', classId)
+        .order('name'),
+      supabase
+        .from('timetable_slots')
+        .select(
+          'id, subject_id, day_of_week, start_time, end_time, room, batch, subjects ( name, short_name, type )'
+        )
+        .eq('class_id', classId),
+      supabase
+        .from('change_requests')
+        .select(`
+          id,
+          type,
+          lecture_date,
+          start_time,
+          end_time,
+          room,
+          batch,
+          note,
+          profiles:requested_by ( full_name ),
+          subjects ( name, short_name ),
+          lectures ( start_time, end_time, room, batch, subjects ( name, short_name ) )
+        `)
+        .eq('class_id', classId)
+        .eq('status', 'pending')
+        .order('created_at', { ascending: false }),
+    ])
 
   const normalizedSlots = (slots || []).map((s: any) => ({
     ...s,
     subjects: Array.isArray(s.subjects) ? s.subjects[0] : s.subjects,
   }))
+
+  const pendingRequests: PendingRequestItem[] = (pendingRows || []).map(
+    (r: any) => {
+      const prof = Array.isArray(r.profiles) ? r.profiles[0] : r.profiles
+      const directSub = Array.isArray(r.subjects) ? r.subjects[0] : r.subjects
+      const lec = Array.isArray(r.lectures) ? r.lectures[0] : r.lectures
+      const lecSub = lec
+        ? Array.isArray(lec.subjects)
+          ? lec.subjects[0]
+          : lec.subjects
+        : null
+
+      return {
+        id: r.id,
+        type: r.type,
+        requesterName: prof?.full_name || 'Student',
+        subjectName:
+          directSub?.short_name ||
+          directSub?.name ||
+          lecSub?.short_name ||
+          lecSub?.name ||
+          'Lecture',
+        lectureDate: r.lecture_date,
+        startTime: r.start_time || lec?.start_time || null,
+        endTime: r.end_time || lec?.end_time || null,
+        room: r.room || lec?.room || null,
+        batch: r.batch || lec?.batch || null,
+        note: r.note,
+      }
+    }
+  )
 
   // Auto-generate lectures for selected date so CR can cancel/mark holiday
   const dayOfWeek = getIsoDayOfWeek(selectedDate)
@@ -141,7 +195,13 @@ export default async function ManageClassPage({
             <ArrowLeft className="h-3.5 w-3.5" />
             {cls.name}
           </Link>
-          <ThemeToggle />
+          <div className="flex items-center gap-2">
+            <PendingRequestsButton
+              classId={classId}
+              requests={pendingRequests}
+            />
+            <ThemeToggle />
+          </div>
         </div>
       </header>
 
