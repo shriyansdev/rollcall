@@ -21,6 +21,56 @@ function normalizeBatch(raw: string | null | undefined): string | null {
   return trimmed
 }
 
+function formatShortDate(dateStr: string) {
+  const [y, m, d] = dateStr.split('-').map(Number)
+  return new Intl.DateTimeFormat('en-IN', {
+    day: 'numeric',
+    month: 'short',
+  }).format(new Date(Date.UTC(y, m - 1, d)))
+}
+
+function formatTime12(t: string | null | undefined) {
+  if (!t) return ''
+  const [hh, mm] = t.slice(0, 5).split(':').map(Number)
+  const period = hh >= 12 ? 'PM' : 'AM'
+  const hour12 = hh % 12 || 12
+  return `${hour12}:${String(mm).padStart(2, '0')} ${period}`
+}
+
+async function notifyClassMembers(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  classId: string,
+  actorId: string | undefined,
+  payload: {
+    type: 'cancelled' | 'extra' | 'holiday'
+    title: string
+    body?: string | null
+    href?: string | null
+  }
+) {
+  const { data: members } = await supabase
+    .from('class_members')
+    .select('user_id')
+    .eq('class_id', classId)
+
+  if (!members || members.length === 0) return
+
+  const rows = members
+    .filter((m) => m.user_id !== actorId)
+    .map((m) => ({
+      user_id: m.user_id,
+      class_id: classId,
+      type: payload.type,
+      title: payload.title,
+      body: payload.body || null,
+      href: payload.href || null,
+    }))
+
+  if (rows.length > 0) {
+    await supabase.from('notifications').insert(rows)
+  }
+}
+
 export async function markAttendance(
   classId: string,
   lectureId: string,
@@ -33,7 +83,6 @@ export async function markAttendance(
 
   if (!user) return { error: 'Not authenticated' }
 
-  // Block marking attendance for future dates (IST)
   const { data: lecture, error: lecErr } = await supabase
     .from('lectures')
     .select('lecture_date')
@@ -49,7 +98,6 @@ export async function markAttendance(
     return { error: 'You cannot mark attendance for future dates.' }
   }
 
-  // Enforce batch selection for everyone (Students & CRs) if this class uses batches
   const [{ data: member }, { count: batchSlotCount }] = await Promise.all([
     supabase
       .from('class_members')
@@ -103,6 +151,17 @@ export async function toggleLectureCancelled(
   isCancelled: boolean
 ) {
   const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+
+  const { data: lec } = await supabase
+    .from('lectures')
+    .select('lecture_date, start_time, subjects ( name, short_name )')
+    .eq('id', lectureId)
+    .eq('class_id', classId)
+    .maybeSingle()
+
   const { error } = await supabase
     .from('lectures')
     .update({ is_cancelled: isCancelled })
@@ -110,6 +169,17 @@ export async function toggleLectureCancelled(
     .eq('class_id', classId)
 
   if (error) return { error: error.message }
+
+  if (isCancelled && lec) {
+    const sub = Array.isArray(lec.subjects) ? lec.subjects[0] : lec.subjects
+    const name = sub?.short_name || sub?.name || 'Lecture'
+    await notifyClassMembers(supabase, classId, user?.id, {
+      type: 'cancelled',
+      title: `${name} cancelled`,
+      body: `${formatShortDate(lec.lecture_date)} · ${formatTime12(lec.start_time)}`,
+      href: `/classes/${classId}/attendance?date=${lec.lecture_date}`,
+    })
+  }
 
   revalidatePath(`/classes/${classId}/attendance`)
   revalidatePath(`/classes/${classId}/manage`)
@@ -125,6 +195,10 @@ export async function setDayCancelled(
   isCancelled: boolean
 ) {
   const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+
   const { error } = await supabase
     .from('lectures')
     .update({ is_cancelled: isCancelled })
@@ -132,6 +206,15 @@ export async function setDayCancelled(
     .eq('lecture_date', lectureDate)
 
   if (error) return { error: error.message }
+
+  if (isCancelled) {
+    await notifyClassMembers(supabase, classId, user?.id, {
+      type: 'holiday',
+      title: `Holiday on ${formatShortDate(lectureDate)}`,
+      body: 'All lectures for this day have been cancelled.',
+      href: `/classes/${classId}/attendance?date=${lectureDate}`,
+    })
+  }
 
   revalidatePath(`/classes/${classId}/attendance`)
   revalidatePath(`/classes/${classId}/manage`)
@@ -155,7 +238,6 @@ async function markAllStatus(
 
   if (!user) return { error: 'Not authenticated' }
 
-  // Enforce batch selection if this class uses batches
   const [{ data: member }, { count: batchSlotCount }] = await Promise.all([
     supabase
       .from('class_members')
@@ -174,7 +256,6 @@ async function markAllStatus(
     return { error: 'Please select your lab batch before marking attendance.' }
   }
 
-  // Only allow valid, non-cancelled lectures up to today (IST)
   const todayIST = getTodayIST()
   const { data: validLectures, error: lecErr } = await supabase
     .from('lectures')
@@ -241,7 +322,6 @@ export async function addExtraLecture(
 
   if (!user) return { error: 'Not authenticated' }
 
-  // Verify CR / rep membership for this class
   const { data: member } = await supabase
     .from('class_members')
     .select('role')
@@ -262,6 +342,8 @@ export async function addExtraLecture(
     return { error: 'Subject, date, start time, and end time are required.' }
   }
 
+  const normalizedBatch = normalizeBatch(input.batch)
+
   const { error } = await supabase.from('lectures').insert({
     class_id: classId,
     subject_id: input.subjectId,
@@ -269,11 +351,25 @@ export async function addExtraLecture(
     start_time: input.startTime,
     end_time: input.endTime,
     room: input.room?.trim() || null,
-    batch: normalizeBatch(input.batch),
+    batch: normalizedBatch,
     is_cancelled: false,
   })
 
   if (error) return { error: error.message }
+
+  const { data: sub } = await supabase
+    .from('subjects')
+    .select('name, short_name')
+    .eq('id', input.subjectId)
+    .maybeSingle()
+
+  const subjectLabel = sub?.short_name || sub?.name || 'Lecture'
+  await notifyClassMembers(supabase, classId, user.id, {
+    type: 'extra',
+    title: `Extra ${subjectLabel} lecture`,
+    body: `${formatShortDate(input.lectureDate)} · ${formatTime12(input.startTime)}${normalizedBatch ? ` · ${normalizedBatch}` : ''}`,
+    href: `/classes/${classId}/attendance?date=${input.lectureDate}`,
+  })
 
   revalidatePath(`/classes/${classId}/attendance`)
   revalidatePath(`/classes/${classId}/manage`)
@@ -319,7 +415,6 @@ export async function submitChangeRequest(
 
   if (!member) return { error: 'Not a member of this class.' }
 
-  // Simple spam guard: max 3 pending requests per student per class
   const { count: pendingCount } = await supabase
     .from('change_requests')
     .select('id', { count: 'exact', head: true })
@@ -328,7 +423,10 @@ export async function submitChangeRequest(
     .eq('status', 'pending')
 
   if ((pendingCount || 0) >= 3) {
-    return { error: 'You already have 3 pending requests. Wait for your CR to review them.' }
+    return {
+      error:
+        'You already have 3 pending requests. Wait for your CR to review them.',
+    }
   }
 
   if (input.type === 'cancel') {
@@ -410,8 +508,19 @@ export async function approveChangeRequest(classId: string, requestId: string) {
     return { error: 'Request not found or already reviewed.' }
   }
 
+  let subjectLabel = 'Lecture'
+
   if (req.type === 'cancel') {
     if (!req.lecture_id) return { error: 'Invalid cancellation request.' }
+    const { data: lec } = await supabase
+      .from('lectures')
+      .select('subjects ( name, short_name )')
+      .eq('id', req.lecture_id)
+      .maybeSingle()
+
+    const sub = Array.isArray(lec?.subjects) ? lec?.subjects[0] : lec?.subjects
+    subjectLabel = sub?.short_name || sub?.name || 'Lecture'
+
     const { error: updErr } = await supabase
       .from('lectures')
       .update({ is_cancelled: true })
@@ -420,6 +529,14 @@ export async function approveChangeRequest(classId: string, requestId: string) {
 
     if (updErr) return { error: updErr.message }
   } else {
+    const { data: sub } = await supabase
+      .from('subjects')
+      .select('name, short_name')
+      .eq('id', req.subject_id)
+      .maybeSingle()
+
+    subjectLabel = sub?.short_name || sub?.name || 'Lecture'
+
     const { error: insErr } = await supabase.from('lectures').insert({
       class_id: classId,
       subject_id: req.subject_id,
@@ -444,6 +561,27 @@ export async function approveChangeRequest(classId: string, requestId: string) {
     .eq('id', requestId)
 
   if (markErr) return { error: markErr.message }
+
+  // Notify the requester
+  await supabase.from('notifications').insert({
+    user_id: req.requested_by,
+    class_id: classId,
+    type: 'request_approved',
+    title: 'Request approved',
+    body: `${req.type === 'cancel' ? 'Cancellation' : 'Extra lecture'} for ${subjectLabel} on ${formatShortDate(req.lecture_date)}.`,
+    href: `/classes/${classId}/attendance?date=${req.lecture_date}`,
+  })
+
+  // Broadcast to the rest of the class
+  await notifyClassMembers(supabase, classId, req.requested_by, {
+    type: req.type === 'cancel' ? 'cancelled' : 'extra',
+    title:
+      req.type === 'cancel'
+        ? `${subjectLabel} cancelled`
+        : `Extra ${subjectLabel} lecture`,
+    body: `${formatShortDate(req.lecture_date)}${req.start_time ? ` · ${formatTime12(req.start_time)}` : ''}`,
+    href: `/classes/${classId}/attendance?date=${req.lecture_date}`,
+  })
 
   revalidatePath(`/classes/${classId}`)
   revalidatePath(`/classes/${classId}/attendance`)
@@ -473,6 +611,14 @@ export async function rejectChangeRequest(classId: string, requestId: string) {
     return { error: 'Only CRs can reject requests.' }
   }
 
+  const { data: req } = await supabase
+    .from('change_requests')
+    .select('requested_by, type, lecture_date')
+    .eq('id', requestId)
+    .eq('class_id', classId)
+    .eq('status', 'pending')
+    .maybeSingle()
+
   const { error } = await supabase
     .from('change_requests')
     .update({
@@ -485,6 +631,17 @@ export async function rejectChangeRequest(classId: string, requestId: string) {
     .eq('status', 'pending')
 
   if (error) return { error: error.message }
+
+  if (req) {
+    await supabase.from('notifications').insert({
+      user_id: req.requested_by,
+      class_id: classId,
+      type: 'request_rejected',
+      title: 'Request rejected',
+      body: `Your ${req.type === 'cancel' ? 'cancellation' : 'extra lecture'} request for ${formatShortDate(req.lecture_date)} was declined.`,
+      href: `/classes/${classId}/attendance?date=${req.lecture_date}`,
+    })
+  }
 
   revalidatePath(`/classes/${classId}`)
   revalidatePath(`/classes/${classId}/manage`)

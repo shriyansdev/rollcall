@@ -9,11 +9,16 @@ import {
   AlertCircle,
   Clock,
   Check,
+  SlidersHorizontal,
 } from 'lucide-react'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { ClassOnboarding } from '@/components/ClassOnboarding'
 import { ProgressRing } from '@/components/ProgressRing'
 import { CopyInviteCode } from '@/components/CopyInviteCode'
+import {
+  NotificationBell,
+  type NotificationItem,
+} from '@/components/NotificationBell'
 import {
   calculateGroupedAttendance,
   type RawAttendanceEntry,
@@ -75,36 +80,51 @@ export default async function DashboardPage() {
     redirect('/login')
   }
 
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('full_name, is_admin')
-    .eq('id', user.id)
-    .single()
+  const [{ data: profile }, { data: memberships }, { data: notifications }] =
+    await Promise.all([
+      supabase
+        .from('profiles')
+        .select('full_name, is_admin')
+        .eq('id', user.id)
+        .single(),
+      supabase
+        .from('class_members')
+        .select(`
+          role,
+          batch,
+          classes (
+            id,
+            name,
+            department,
+            semester,
+            academic_year,
+            invite_code
+          )
+        `)
+        .eq('user_id', user.id),
+      supabase
+        .from('notifications')
+        .select('id, type, title, body, href, is_read, created_at')
+        .eq('user_id', user.id)
+        .order('created_at', { ascending: false })
+        .limit(30),
+    ])
 
   const isAdmin = Boolean(profile?.is_admin)
-
-  // Fetch classes this user belongs to
-  const { data: memberships } = await supabase
-    .from('class_members')
-    .select(`
-      role,
-      batch,
-      classes (
-        id,
-        name,
-        department,
-        semester,
-        academic_year,
-        invite_code
-      )
-    `)
-    .eq('user_id', user.id)
 
   const classIds = (memberships || [])
     .map((m: any) =>
       Array.isArray(m.classes) ? m.classes[0]?.id : m.classes?.id
     )
     .filter(Boolean) as string[]
+
+  // Find the first class where this user is a CR (for the header shortcut)
+  const crMembership = (memberships || []).find((m: any) => m.role === 'rep')
+  const crClass = crMembership
+    ? Array.isArray(crMembership.classes)
+      ? crMembership.classes[0]
+      : crMembership.classes
+    : null
 
   const statsByClass = new Map<
     string,
@@ -228,8 +248,8 @@ export default async function DashboardPage() {
   return (
     <div className="min-h-screen flex flex-col">
       <header className="sticky top-0 z-30 backdrop-blur-xl bg-[var(--canvas)]/75 border-b border-[var(--line)]">
-        <div className="max-w-5xl mx-auto px-5 h-14 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
+        <div className="max-w-5xl mx-auto px-5 h-14 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 shrink-0">
             <svg
               xmlns="http://www.w3.org/2000/svg"
               viewBox="0 0 32 32"
@@ -259,17 +279,38 @@ export default async function DashboardPage() {
             {isAdmin && (
               <Link
                 href="/admin"
-                className="h-8 inline-flex items-center gap-1.5 text-xs font-medium text-[var(--muted)] hover:text-[var(--ink)] border border-[var(--line)] rounded-lg px-2.5 hover:bg-black/5 dark:hover:bg-white/5 active:scale-[0.97] transition-all touch-manipulation"
+                aria-label="Admin panel"
+                title="Admin panel"
+                className="h-8 w-8 sm:w-auto inline-flex items-center justify-center gap-1.5 text-xs font-medium text-[var(--muted)] hover:text-[var(--ink)] border border-[var(--line)] rounded-lg sm:px-2.5 hover:bg-black/5 dark:hover:bg-white/5 active:scale-[0.97] transition-all touch-manipulation cursor-pointer"
               >
                 <Shield className="h-3.5 w-3.5" />
-                Admin
+                <span className="hidden sm:inline">Admin</span>
               </Link>
             )}
+
+            {crClass && (
+              <Link
+                href={`/classes/${crClass.id}/manage`}
+                aria-label="CR Panel"
+                title="CR Panel"
+                className="h-8 w-8 sm:w-auto inline-flex items-center justify-center gap-1.5 text-xs font-medium text-[var(--muted)] hover:text-[var(--ink)] border border-[var(--line)] rounded-lg sm:px-2.5 hover:bg-black/5 dark:hover:bg-white/5 active:scale-[0.97] transition-all touch-manipulation cursor-pointer"
+              >
+                <SlidersHorizontal className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">CR Panel</span>
+              </Link>
+            )}
+
+            <NotificationBell
+              initialNotifications={(notifications || []) as NotificationItem[]}
+            />
+
             <ThemeToggle />
+
             <form action={signOut}>
               <button
                 type="submit"
                 aria-label="Sign out"
+                title="Sign out"
                 className="h-8 w-8 sm:w-auto inline-flex items-center justify-center gap-1.5 text-xs font-medium text-[var(--muted)] hover:text-[var(--ink)] border border-[var(--line)] rounded-lg sm:px-2.5 hover:bg-black/5 dark:hover:bg-white/5 active:scale-[0.97] transition-all touch-manipulation cursor-pointer"
               >
                 <LogOut className="h-3.5 w-3.5" />
