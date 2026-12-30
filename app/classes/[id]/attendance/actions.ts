@@ -37,6 +37,41 @@ function formatTime12(t: string | null | undefined) {
   return `${hour12}:${String(mm).padStart(2, '0')} ${period}`
 }
 
+type NotificationRow = {
+  user_id: string
+  class_id: string
+  type: 'cancelled' | 'extra' | 'holiday' | 'request_approved' | 'request_rejected'
+  title: string
+  body?: string | null
+  href?: string | null
+}
+
+async function insertNotifications(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  rows: NotificationRow[],
+  context: string
+) {
+  if (rows.length === 0) return
+
+  const payload = rows.map((r) => ({
+    user_id: r.user_id,
+    class_id: r.class_id,
+    type: r.type,
+    title: r.title,
+    body: r.body || null,
+    href: r.href || null,
+  }))
+
+  const { error } = await supabase.from('notifications').insert(payload)
+  if (error) {
+    console.error(`[notifications:${context}] insert failed:`, error.message, {
+      code: error.code,
+      details: error.details,
+      count: payload.length,
+    })
+  }
+}
+
 async function notifyClassMembers(
   supabase: Awaited<ReturnType<typeof createClient>>,
   classId: string,
@@ -48,14 +83,19 @@ async function notifyClassMembers(
     href?: string | null
   }
 ) {
-  const { data: members } = await supabase
+  const { data: members, error: memErr } = await supabase
     .from('class_members')
     .select('user_id')
     .eq('class_id', classId)
 
+  if (memErr) {
+    console.error('[notifications:notifyClassMembers] member fetch failed:', memErr.message)
+    return
+  }
+
   if (!members || members.length === 0) return
 
-  const rows = members
+  const rows: NotificationRow[] = members
     .filter((m) => m.user_id !== actorId)
     .map((m) => ({
       user_id: m.user_id,
@@ -66,9 +106,7 @@ async function notifyClassMembers(
       href: payload.href || null,
     }))
 
-  if (rows.length > 0) {
-    await supabase.from('notifications').insert(rows)
-  }
+  await insertNotifications(supabase, rows, 'notifyClassMembers')
 }
 
 export async function markAttendance(
@@ -563,14 +601,20 @@ export async function approveChangeRequest(classId: string, requestId: string) {
   if (markErr) return { error: markErr.message }
 
   // Notify the requester
-  await supabase.from('notifications').insert({
-    user_id: req.requested_by,
-    class_id: classId,
-    type: 'request_approved',
-    title: 'Request approved',
-    body: `${req.type === 'cancel' ? 'Cancellation' : 'Extra lecture'} for ${subjectLabel} on ${formatShortDate(req.lecture_date)}.`,
-    href: `/classes/${classId}/attendance?date=${req.lecture_date}`,
-  })
+  await insertNotifications(
+    supabase,
+    [
+      {
+        user_id: req.requested_by,
+        class_id: classId,
+        type: 'request_approved',
+        title: 'Request approved',
+        body: `${req.type === 'cancel' ? 'Cancellation' : 'Extra lecture'} for ${subjectLabel} on ${formatShortDate(req.lecture_date)}.`,
+        href: `/classes/${classId}/attendance?date=${req.lecture_date}`,
+      },
+    ],
+    'approveChangeRequest:requester'
+  )
 
   // Broadcast to the rest of the class
   await notifyClassMembers(supabase, classId, req.requested_by, {
@@ -633,14 +677,20 @@ export async function rejectChangeRequest(classId: string, requestId: string) {
   if (error) return { error: error.message }
 
   if (req) {
-    await supabase.from('notifications').insert({
-      user_id: req.requested_by,
-      class_id: classId,
-      type: 'request_rejected',
-      title: 'Request rejected',
-      body: `Your ${req.type === 'cancel' ? 'cancellation' : 'extra lecture'} request for ${formatShortDate(req.lecture_date)} was declined.`,
-      href: `/classes/${classId}/attendance?date=${req.lecture_date}`,
-    })
+    await insertNotifications(
+      supabase,
+      [
+        {
+          user_id: req.requested_by,
+          class_id: classId,
+          type: 'request_rejected',
+          title: 'Request rejected',
+          body: `Your ${req.type === 'cancel' ? 'cancellation' : 'extra lecture'} request for ${formatShortDate(req.lecture_date)} was declined.`,
+          href: `/classes/${classId}/attendance?date=${req.lecture_date}`,
+        },
+      ],
+      'rejectChangeRequest:requester'
+    )
   }
 
   revalidatePath(`/classes/${classId}`)
