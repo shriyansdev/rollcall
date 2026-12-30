@@ -220,12 +220,12 @@ export default async function ManageClassPage({
       <header className="sticky top-0 z-30 backdrop-blur-xl bg-[var(--canvas)]/75 border-b border-[var(--line)]">
         <div className="max-w-5xl mx-auto px-5 h-14 flex items-center justify-between">
           <Link
-            href={`/classes/${classId}`}
+           href="/dashboard"
             className="inline-flex items-center gap-2 text-xs font-medium text-[var(--muted)] hover:text-[var(--ink)] active:scale-[0.97] transition-all touch-manipulation"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            {cls.name}
-          </Link>
+           >
+           <ArrowLeft className="h-3.5 w-3.5" />
+            Dashboard
+           </Link>
           <div className="flex items-center gap-2">
             <PendingRequestsButton
               classId={classId}
