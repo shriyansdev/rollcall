@@ -16,9 +16,20 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "RollCall — Attendance Tracker",
   description: "Fast, student-first attendance tracking built for Indian campuses.",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "RollCall",
+  },
+  icons: {
+    icon: "/icon-192.png",
+    apple: "/apple-touch-icon.png",
+  },
 };
 
 export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#f8f8f6" },
     { media: "(prefers-color-scheme: dark)", color: "#090b0f" },

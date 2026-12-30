@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/utils/supabase/server'
 import { ArrowLeft, Shield } from 'lucide-react'
 import { ThemeToggle } from '@/components/ThemeToggle'
+import { CopyInviteCode } from '@/components/CopyInviteCode'
 import { TimetableImporter } from '@/components/TimetableImporter'
 import { TimetableManager } from '@/components/TimetableManager'
 import { AddExtraLecture } from '@/components/AddExtraLecture'
@@ -256,14 +257,17 @@ export default async function ManageClassPage({
             </p>
           </div>
 
-          <div className="surface-card rounded-xl px-4 py-2.5 text-right">
-            <span className="block font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--muted)]">
-              Invite code
-            </span>
-            <code className="font-mono text-base font-semibold tracking-[0.22em]">
-              {cls.invite_code}
-            </code>
-          </div>
+          {cls.invite_code && (
+            <div className="surface-card rounded-xl px-4 py-2.5 flex flex-col items-end gap-1.5">
+              <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--muted)]">
+                Invite code
+              </span>
+              <CopyInviteCode
+                code={cls.invite_code}
+                className="text-sm tracking-[0.22em]"
+              />
+            </div>
+          )}
         </div>
 
         {/* Section 01: Holidays, Extra & Cancelled Lectures */}
