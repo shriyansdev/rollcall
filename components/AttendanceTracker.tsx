@@ -74,12 +74,14 @@ export function AttendanceTracker({
   isRep,
   mode = 'mark',
   lectures,
+  semesterStartDate = null,
 }: {
   classId: string
   selectedDate: string
   isRep: boolean
   mode?: 'mark' | 'manage'
   lectures: LectureItem[]
+  semesterStartDate?: string | null
 }) {
   const router = useRouter()
   const [localLectures, setLocalLectures] = useState<LectureItem[]>(lectures)
@@ -94,6 +96,12 @@ export function AttendanceTracker({
   const isFutureDate = selectedDate > todayIST
   const isToday = selectedDate === todayIST
   const lockFuture = mode === 'mark'
+  const isBeforeSemesterStart =
+    Boolean(semesterStartDate) && selectedDate < semesterStartDate!
+  const isLockedDate = isFutureDate || (lockFuture && isBeforeSemesterStart)
+  const prevDate = shiftDate(selectedDate, -1)
+  const isPrevBeforeStart =
+    lockFuture && Boolean(semesterStartDate) && prevDate < semesterStartDate!
 
   const activeLectures = localLectures.filter((l) => !l.isCancelled)
   const allMarkedPresent =
@@ -110,6 +118,7 @@ export function AttendanceTracker({
 
   function goToDate(dateStr: string) {
     if (lockFuture && dateStr > todayIST) return
+    if (lockFuture && semesterStartDate && dateStr < semesterStartDate) return
     const base =
       mode === 'manage'
         ? `/classes/${classId}/manage`
@@ -124,6 +133,12 @@ export function AttendanceTracker({
   ) {
     if (isFutureDate) {
       toast.error('You cannot mark attendance for future dates.')
+      return
+    }
+    if (lockFuture && isBeforeSemesterStart) {
+      toast.error(
+        `Attendance is locked before ${formatDisplayDate(semesterStartDate!)}.`
+      )
       return
     }
     const next = current === target ? null : target
@@ -143,7 +158,7 @@ export function AttendanceTracker({
   }
 
   async function handleMarkAllPresent() {
-    if (isFutureDate || activeLectures.length === 0 || allMarkedPresent) return
+    if (isLockedDate || activeLectures.length === 0 || allMarkedPresent) return
 
     const snapshot = localLectures
     const targetIds = activeLectures.map((l) => l.id)
@@ -166,7 +181,7 @@ export function AttendanceTracker({
   }
 
   async function handleMarkAllAbsent() {
-    if (isFutureDate || activeLectures.length === 0 || allMarkedAbsent) return
+    if (isLockedDate || activeLectures.length === 0 || allMarkedAbsent) return
 
     const snapshot = localLectures
     const targetIds = activeLectures.map((l) => l.id)
@@ -240,8 +255,9 @@ export function AttendanceTracker({
           <div className="flex items-center justify-between sm:justify-start gap-2">
             <button
               type="button"
-              onClick={() => goToDate(shiftDate(selectedDate, -1))}
-              className="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1.5 rounded-lg border border-[var(--line)] hover:bg-black/5 dark:hover:bg-white/5 active:scale-[0.95] transition-all touch-manipulation cursor-pointer shrink-0"
+              disabled={isPrevBeforeStart}
+              onClick={() => goToDate(prevDate)}
+              className="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1.5 rounded-lg border border-[var(--line)] hover:bg-black/5 dark:hover:bg-white/5 active:scale-[0.95] transition-all touch-manipulation cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed shrink-0"
             >
               <ChevronLeft className="h-3.5 w-3.5" />
               Prev
@@ -265,6 +281,7 @@ export function AttendanceTracker({
           <input
             type="date"
             value={selectedDate}
+            min={lockFuture && semesterStartDate ? semesterStartDate : undefined}
             max={lockFuture ? todayIST : undefined}
             onChange={(e) => e.target.value && goToDate(e.target.value)}
             className="w-full sm:w-auto text-xs font-mono rounded-lg border border-[var(--line)] bg-transparent px-2.5 py-1.5 text-[var(--muted)] outline-none touch-manipulation cursor-pointer"
@@ -289,7 +306,7 @@ export function AttendanceTracker({
             </span>
           )}
 
-          {mode === 'mark' && !isFutureDate && activeLectures.length > 0 && (
+          {mode === 'mark' && !isLockedDate && activeLectures.length > 0 && (
             <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
               <button
                 type="button"
@@ -356,6 +373,12 @@ export function AttendanceTracker({
         </div>
       )}
 
+      {lockFuture && !isFutureDate && isBeforeSemesterStart && (
+        <div className="text-xs text-amber-700 dark:text-amber-300 bg-amber-500/10 border border-amber-500/25 rounded-xl px-4 py-2.5">
+          Attendance is locked before {formatDisplayDate(semesterStartDate!)}.
+        </div>
+      )}
+
       {/* Ledger Rows */}
       {localLectures.length === 0 ? (
         <div className="surface-card rounded-2xl p-12 text-center">
@@ -370,7 +393,7 @@ export function AttendanceTracker({
         <div className="surface-card rounded-2xl divide-y divide-[var(--line)] overflow-hidden">
           {localLectures.map((lec) => {
             const isBusy = busyId === lec.id
-            const markDisabled = isFutureDate || markingAll !== null
+            const markDisabled = isLockedDate || markingAll !== null
 
             const railColor = lec.isCancelled
               ? 'bg-amber-500/70'

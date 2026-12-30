@@ -123,13 +123,24 @@ export async function markAttendance(
 
   const { data: lecture, error: lecErr } = await supabase
     .from('lectures')
-    .select('lecture_date')
+    .select('lecture_date, classes ( semester_start_date )')
     .eq('id', lectureId)
     .eq('class_id', classId)
     .single()
 
   if (lecErr || !lecture) {
     return { error: 'Lecture not found.' }
+  }
+
+  const cls = Array.isArray(lecture.classes)
+    ? lecture.classes[0]
+    : lecture.classes
+  const semStart: string | null = (cls as any)?.semester_start_date || null
+
+  if (semStart && lecture.lecture_date < semStart) {
+    return {
+      error: `Attendance cannot be marked before the semester start date (${formatShortDate(semStart)}).`,
+    }
   }
 
   if (lecture.lecture_date > getTodayIST()) {
@@ -276,24 +287,31 @@ async function markAllStatus(
 
   if (!user) return { error: 'Not authenticated' }
 
-  const [{ data: member }, { count: batchSlotCount }] = await Promise.all([
-    supabase
-      .from('class_members')
-      .select('batch')
-      .eq('class_id', classId)
-      .eq('user_id', user.id)
-      .single(),
-    supabase
-      .from('timetable_slots')
-      .select('id', { count: 'exact', head: true })
-      .eq('class_id', classId)
-      .not('batch', 'is', null),
-  ])
+  const [{ data: member }, { count: batchSlotCount }, { data: cls }] =
+    await Promise.all([
+      supabase
+        .from('class_members')
+        .select('batch')
+        .eq('class_id', classId)
+        .eq('user_id', user.id)
+        .single(),
+      supabase
+        .from('timetable_slots')
+        .select('id', { count: 'exact', head: true })
+        .eq('class_id', classId)
+        .not('batch', 'is', null),
+      supabase
+        .from('classes')
+        .select('semester_start_date')
+        .eq('id', classId)
+        .single(),
+    ])
 
   if ((batchSlotCount || 0) > 0 && !member?.batch) {
     return { error: 'Please select your lab batch before marking attendance.' }
   }
 
+  const semStart: string | null = cls?.semester_start_date || null
   const todayIST = getTodayIST()
   const { data: validLectures, error: lecErr } = await supabase
     .from('lectures')
@@ -306,11 +324,20 @@ async function markAllStatus(
   }
 
   const allowedIds = validLectures
-    .filter((l) => !l.is_cancelled && l.lecture_date <= todayIST)
+    .filter(
+      (l) =>
+        !l.is_cancelled &&
+        l.lecture_date <= todayIST &&
+        (!semStart || l.lecture_date >= semStart)
+    )
     .map((l) => l.id)
 
   if (allowedIds.length === 0) {
-    return { error: 'No markable lectures found for this date.' }
+    return {
+      error: semStart
+        ? `No markable lectures found for this date (semester starts ${formatShortDate(semStart)}).`
+        : 'No markable lectures found for this date.',
+    }
   }
 
   const now = new Date().toISOString()

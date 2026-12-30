@@ -25,6 +25,15 @@ function getIsoDayOfWeek(dateStr: string) {
   return day === 0 ? 7 : day
 }
 
+function formatShortDate(dateStr: string) {
+  const [y, m, d] = dateStr.split('-').map(Number)
+  return new Intl.DateTimeFormat('en-IN', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  }).format(new Date(Date.UTC(y, m - 1, d)))
+}
+
 export default async function AttendancePage({
   params,
   searchParams,
@@ -46,10 +55,10 @@ export default async function AttendancePage({
 
   if (!user) redirect('/login')
 
-  // 1. Verify membership & batch
+  // 1. Verify membership, batch & semester start date
   const { data: membership } = await supabase
     .from('class_members')
-    .select('role, batch, classes ( id, name )')
+    .select('role, batch, classes ( id, name, semester_start_date )')
     .eq('class_id', classId)
     .eq('user_id', user.id)
     .maybeSingle()
@@ -62,6 +71,9 @@ export default async function AttendancePage({
   if (!cls) redirect('/dashboard')
 
   const isRep = membership.role === 'rep'
+  const semesterStartDate: string | null = cls.semester_start_date || null
+  const isBeforeSemesterStart =
+    Boolean(semesterStartDate) && selectedDate < semesterStartDate!
 
   // 2. Check if this class uses batches and enforce selection
   const [{ data: batchRows }, { data: subjects }] = await Promise.all([
@@ -89,7 +101,7 @@ export default async function AttendancePage({
 
   let lectures: LectureItem[] = []
 
-  if (!needsBatch) {
+  if (!needsBatch && !isBeforeSemesterStart) {
     const dayOfWeek = getIsoDayOfWeek(selectedDate)
 
     // 3. Auto-generate lectures for this date from timetable_slots if missing
@@ -204,7 +216,7 @@ export default async function AttendancePage({
             {cls.name}
           </Link>
           <div className="flex items-center gap-2">
-            {!isRep && !needsBatch && (
+            {!isRep && !needsBatch && !isBeforeSemesterStart && (
               <SuggestChangeButton
                 classId={classId}
                 selectedDate={selectedDate}
@@ -243,6 +255,11 @@ export default async function AttendancePage({
           <h1 className="text-3xl font-semibold tracking-[-0.03em]">
             Attendance
           </h1>
+          {semesterStartDate && (
+            <p className="text-xs text-[var(--muted)] mt-1">
+              Semester starts {formatShortDate(semesterStartDate)}.
+            </p>
+          )}
         </div>
 
         {needsBatch ? (
@@ -265,13 +282,23 @@ export default async function AttendancePage({
             </div>
           </div>
         ) : (
-          <AttendanceTracker
-            classId={classId}
-            selectedDate={selectedDate}
-            isRep={false}
-            mode="mark"
-            lectures={lectures}
-          />
+          <>
+            {isBeforeSemesterStart && (
+              <div className="mb-5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-700 dark:text-amber-300">
+                Attendance is locked before{' '}
+                <strong>{formatShortDate(semesterStartDate!)}</strong> (semester
+                start date).
+              </div>
+            )}
+            <AttendanceTracker
+              classId={classId}
+              selectedDate={selectedDate}
+              isRep={false}
+              mode="mark"
+              lectures={lectures}
+              semesterStartDate={semesterStartDate}
+            />
+          </>
         )}
       </main>
     </div>

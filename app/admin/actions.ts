@@ -44,9 +44,13 @@ export async function adminCreateClass(formData: FormData) {
   const department = String(formData.get('department') || '').trim()
   const semester = Number(formData.get('semester') || 1)
   const academicYear = String(formData.get('academicYear') || '2026-27').trim()
+  const rawSemStart = String(formData.get('semesterStartDate') || '').trim()
 
   if (!collegeName) return { error: 'College name is required.' }
   if (!name) return { error: 'Class name is required.' }
+  if (rawSemStart && !/^\d{4}-\d{2}-\d{2}$/.test(rawSemStart)) {
+    return { error: 'Invalid semester start date.' }
+  }
 
   // Find existing college (case-insensitive) or create a new one
   const { data: existingCollege } = await supabase
@@ -78,6 +82,7 @@ export async function adminCreateClass(formData: FormData) {
     department: department || null,
     semester,
     academic_year: academicYear,
+    semester_start_date: rawSemStart || null,
     invite_code: inviteCode,
     created_by: user.id,
   })

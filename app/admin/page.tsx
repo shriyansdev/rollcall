@@ -29,7 +29,7 @@ export default async function AdminPage() {
       supabase
         .from('classes')
         .select(
-          'id, name, department, semester, academic_year, invite_code, colleges ( name )'
+          'id, name, department, semester, academic_year, semester_start_date, invite_code, colleges ( name )'
         )
         .order('created_at', { ascending: false }),
       supabase.from('class_members').select('class_id, user_id, role, batch'),
@@ -50,6 +50,7 @@ export default async function AdminPage() {
       department: cls.department,
       semester: cls.semester,
       academicYear: cls.academic_year,
+      semesterStartDate: cls.semester_start_date || null,
       inviteCode: cls.invite_code,
       members: (members || [])
         .filter((m) => m.class_id === cls.id)
