@@ -4,12 +4,12 @@ import { createClient } from '@/utils/supabase/server'
 import {
   LogOut,
   Shield,
+  Crown,
   GraduationCap,
   ArrowUpRight,
   AlertCircle,
   Clock,
   Check,
-  SlidersHorizontal,
 } from 'lucide-react'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { ClassOnboarding } from '@/components/ClassOnboarding'
@@ -125,6 +125,17 @@ export default async function DashboardPage() {
       ? crMembership.classes[0]
       : crMembership.classes
     : null
+
+  let pendingRequestsCount = 0
+  if (crClass?.id) {
+    const { count } = await supabase
+      .from('change_requests')
+      .select('id', { count: 'exact', head: true })
+      .eq('class_id', crClass.id)
+      .eq('status', 'pending')
+
+    pendingRequestsCount = count || 0
+  }
 
   const statsByClass = new Map<
     string,
@@ -275,7 +286,7 @@ export default async function DashboardPage() {
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2">
             {isAdmin && (
               <Link
                 href="/admin"
@@ -283,7 +294,7 @@ export default async function DashboardPage() {
                 title="Admin panel"
                 className="h-8 w-8 sm:w-auto inline-flex items-center justify-center gap-1.5 text-xs font-medium text-[var(--muted)] hover:text-[var(--ink)] border border-[var(--line)] rounded-lg sm:px-2.5 hover:bg-black/5 dark:hover:bg-white/5 active:scale-[0.97] transition-all touch-manipulation cursor-pointer"
               >
-                <Shield className="h-3.5 w-3.5" />
+                <Crown className="h-3.5 w-3.5 shrink-0" />
                 <span className="hidden sm:inline">Admin</span>
               </Link>
             )}
@@ -293,10 +304,15 @@ export default async function DashboardPage() {
                 href={`/classes/${crClass.id}/manage`}
                 aria-label="CR Panel"
                 title="CR Panel"
-                className="h-8 w-8 sm:w-auto inline-flex items-center justify-center gap-1.5 text-xs font-medium text-[var(--muted)] hover:text-[var(--ink)] border border-[var(--line)] rounded-lg sm:px-2.5 hover:bg-black/5 dark:hover:bg-white/5 active:scale-[0.97] transition-all touch-manipulation cursor-pointer"
+                className="relative h-8 inline-flex items-center justify-center gap-1.5 text-xs font-medium text-[var(--muted)] hover:text-[var(--ink)] border border-[var(--line)] rounded-full px-2.5 sm:px-3 hover:bg-black/5 dark:hover:bg-white/5 active:scale-[0.97] transition-all touch-manipulation cursor-pointer whitespace-nowrap"
               >
-                <SlidersHorizontal className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">CR Panel</span>
+                <Shield className="h-3.5 w-3.5 shrink-0" />
+                <span>CR Panel</span>
+                {pendingRequestsCount > 0 && (
+                  <span className="min-w-[18px] h-[18px] px-1 inline-flex items-center justify-center rounded-full bg-amber-500/20 text-amber-400 text-[10px] font-mono font-bold tabular">
+                    {pendingRequestsCount}
+                  </span>
+                )}
               </Link>
             )}
 

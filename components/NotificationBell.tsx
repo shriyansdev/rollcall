@@ -163,9 +163,14 @@ export function NotificationBell({
 
               <div className="flex-1 overflow-y-auto overscroll-contain p-3 space-y-2">
                 {items.length === 0 ? (
-                  <div className="rounded-xl border border-dashed border-[var(--line)] py-10 text-center text-xs text-[var(--muted)]">
-                    No updates yet. Cancelled lectures, extra lectures, and
-                    holidays will appear here.
+                  <div className="rounded-xl border border-dashed border-[var(--line)] px-4 py-9 text-center space-y-1">
+                    <p className="text-xs font-medium text-[var(--ink)]/80">
+                      Nothing here yet
+                    </p>
+                    <p className="text-[11px] text-[var(--muted)]">
+                      Cancelled lectures, extra lectures, and holidays show up
+                      here.
+                    </p>
                   </div>
                 ) : (
                   items.map((item) => (
