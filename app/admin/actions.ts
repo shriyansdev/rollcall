@@ -76,22 +76,28 @@ export async function adminCreateClass(formData: FormData) {
 
   const inviteCode = generateInviteCode()
 
-  const { error } = await supabase.from('classes').insert({
-    college_id: collegeId,
-    name,
-    department: department || null,
-    semester,
-    academic_year: academicYear,
-    semester_start_date: rawSemStart || null,
-    invite_code: inviteCode,
-    created_by: user.id,
-  })
+  const { data: createdClass, error } = await supabase
+    .from('classes')
+    .insert({
+      college_id: collegeId,
+      name,
+      department: department || null,
+      semester,
+      academic_year: academicYear,
+      semester_start_date: rawSemStart || null,
+      invite_code: inviteCode,
+      created_by: user.id,
+    })
+    .select('id')
+    .single()
 
-  if (error) return { error: error.message }
+  if (error || !createdClass) {
+    return { error: error?.message || 'Could not create class.' }
+  }
 
   revalidatePath('/admin')
   revalidatePath('/dashboard')
-  return { inviteCode }
+  return { classId: createdClass.id, inviteCode }
 }
 
 export async function toggleMemberRole(

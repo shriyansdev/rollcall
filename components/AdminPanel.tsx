@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import {
   PlusCircle,
   Shield,
@@ -13,6 +13,7 @@ import {
   ChevronUp,
 } from 'lucide-react'
 import { adminCreateClass, toggleMemberRole } from '@/app/admin/actions'
+import { TimetableImporter } from '@/components/TimetableImporter'
 
 export type AdminMember = {
   userId: string
@@ -43,9 +44,11 @@ function formatShortDate(dateStr: string) {
 }
 
 export function AdminPanel({ classes }: { classes: AdminClass[] }) {
+  const formRef = useRef<HTMLFormElement>(null)
   const [creating, setCreating] = useState(false)
   const [createError, setCreateError] = useState<string | null>(null)
   const [createdCode, setCreatedCode] = useState<string | null>(null)
+  const [createdClassId, setCreatedClassId] = useState<string | null>(null)
   const [expandedId, setExpandedId] = useState<string | null>(
     classes[0]?.id ?? null
   )
@@ -53,17 +56,39 @@ export function AdminPanel({ classes }: { classes: AdminClass[] }) {
   const [busyKey, setBusyKey] = useState<string | null>(null)
   const [roleError, setRoleError] = useState<string | null>(null)
 
-  async function handleCreate(formData: FormData) {
+  async function createFromFormData(formData: FormData): Promise<string | null> {
     setCreating(true)
     setCreateError(null)
     setCreatedCode(null)
-    const res = await adminCreateClass(formData)
-    if (res?.error) {
-      setCreateError(res.error)
-    } else if (res?.inviteCode) {
-      setCreatedCode(res.inviteCode)
+    try {
+      const res = await adminCreateClass(formData)
+      if (res?.error) {
+        setCreateError(res.error)
+        return null
+      }
+      if (res?.inviteCode) {
+        setCreatedCode(res.inviteCode)
+      }
+      if (res?.classId) {
+        setCreatedClassId(res.classId)
+        return res.classId
+      }
+      return null
+    } finally {
+      setCreating(false)
     }
-    setCreating(false)
+  }
+
+  async function handleCreate(formData: FormData) {
+    await createFromFormData(formData)
+  }
+
+  async function ensureClassForImport(): Promise<string | null> {
+    if (createdClassId) return createdClassId
+    const form = formRef.current
+    if (!form) return null
+    if (!form.reportValidity()) return null
+    return createFromFormData(new FormData(form))
   }
 
   async function handleToggleRole(
@@ -103,12 +128,13 @@ export function AdminPanel({ classes }: { classes: AdminClass[] }) {
               Create a new class
             </h2>
             <p className="text-xs text-[var(--muted)] mt-0.5">
-              Generate an invite code to share with the class group.
+              Generate an invite code, set the semester start, and optionally import the timetable.
             </p>
           </div>
         </div>
 
         <form
+          ref={formRef}
           action={handleCreate}
           className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"
         >
@@ -185,6 +211,14 @@ export function AdminPanel({ classes }: { classes: AdminClass[] }) {
                 </code>
               </p>
             )}
+          </div>
+
+          <div className="sm:col-span-2 lg:col-span-3 pt-2">
+            <TimetableImporter
+              classId={createdClassId ?? undefined}
+              compact
+              ensureClassId={ensureClassForImport}
+            />
           </div>
         </form>
       </section>

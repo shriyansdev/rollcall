@@ -46,8 +46,18 @@ const DAY_NAMES: Record<number, string> = {
   6: 'Sat',
 }
 
-export function TimetableImporter({ classId }: { classId: string }) {
-  const [isOpen, setIsOpen] = useState(false)
+export function TimetableImporter({
+  classId,
+  ensureClassId,
+  defaultOpen = false,
+  compact = false,
+}: {
+  classId?: string
+  ensureClassId?: () => Promise<string | null>
+  defaultOpen?: boolean
+  compact?: boolean
+}) {
+  const [isOpen, setIsOpen] = useState(defaultOpen)
   const [copied, setCopied] = useState(false)
   const [rawJson, setRawJson] = useState('')
   const [preview, setPreview] = useState<ImportedSlot[]>([])
@@ -88,30 +98,43 @@ export function TimetableImporter({ classId }: { classId: string }) {
   async function handleSave() {
     setSaving(true)
     setError(null)
-    const res = await importTimetableBulk(classId, preview)
-    if (res?.error) {
-      setError(res.error)
-    } else {
-      setSavedMsg(`Imported ${res.count} timetable slots successfully!`)
-      setPreview([])
-      setRawJson('')
+    setSavedMsg(null)
+    try {
+      const targetClassId =
+        classId ?? (ensureClassId ? await ensureClassId() : null)
+      if (!targetClassId) {
+        setError('Fill in the class details above first to create the class.')
+        return
+      }
+
+      const res = await importTimetableBulk(targetClassId, preview)
+      if (res?.error) {
+        setError(res.error)
+      } else {
+        setSavedMsg(`Imported ${res.count} timetable slots successfully!`)
+        setPreview([])
+        setRawJson('')
+      }
+    } finally {
+      setSaving(false)
     }
-    setSaving(false)
   }
 
   return (
-    <section className="surface-card rounded-2xl overflow-hidden mb-6">
+    <section
+      className={`surface-card rounded-2xl overflow-hidden ${compact ? '' : 'mb-6'}`}
+    >
       <button
         type="button"
         onClick={() => setIsOpen((v) => !v)}
-        className="w-full px-5 py-4 flex items-center justify-between gap-3 text-left hover:bg-black/[0.015] dark:hover:bg-white/[0.02] transition-colors touch-manipulation cursor-pointer"
+        className="w-full px-4 sm:px-5 py-3.5 sm:py-4 flex items-center justify-between gap-3 text-left hover:bg-black/[0.015] dark:hover:bg-white/[0.02] transition-colors touch-manipulation cursor-pointer"
       >
-        <div className="flex items-center gap-2.5">
-          <Sparkles className="h-4 w-4 text-blue-600 dark:text-blue-400"/>
-          <h2 className="text-sm font-semibold tracking-[-0.01em]">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <Sparkles className="h-4 w-4 text-blue-600 dark:text-blue-400 shrink-0"/>
+          <h2 className="text-sm font-semibold tracking-[-0.01em] truncate">
             Quick import from screenshot
           </h2>
-          <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--muted)]">
+          <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--muted)] shrink-0">
             AI JSON
           </span>
         </div>
@@ -123,8 +146,8 @@ export function TimetableImporter({ classId }: { classId: string }) {
       </button>
 
       {isOpen && (
-        <div className="px-5 pb-5 pt-4 border-t border-[var(--line)] space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="px-4 sm:px-5 pb-4 sm:pb-5 pt-4 border-t border-[var(--line)] space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <p className="text-xs text-[var(--muted)] leading-relaxed">
               <span className="font-mono text-[11px] text-[var(--ink)]">01</span>{' '}
               Copy the prompt and attach a screenshot of your timetable in Gemini.{' '}
@@ -134,7 +157,7 @@ export function TimetableImporter({ classId }: { classId: string }) {
             <button
               type="button"
               onClick={copyPrompt}
-              className="inline-flex items-center gap-1.5 text-xs font-medium border border-[var(--line)] bg-black/[0.02] dark:bg-white/[0.03] rounded-xl px-3 py-1.5 hover:border-blue-500/40 active:scale-[0.96] transition-all touch-manipulation cursor-pointer shrink-0"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 text-xs font-medium border border-[var(--line)] bg-black/[0.02] dark:bg-white/[0.03] rounded-xl px-3 py-2 sm:py-1.5 hover:border-blue-500/40 active:scale-[0.96] transition-all touch-manipulation cursor-pointer shrink-0"
             >
               {copied ? (
                 <Check className="h-3.5 w-3.5 text-emerald-500"/>
@@ -153,12 +176,12 @@ export function TimetableImporter({ classId }: { classId: string }) {
             className="w-full rounded-xl border border-[var(--line)] bg-black/[0.02] dark:bg-white/[0.02] p-3 text-xs font-mono outline-none focus:border-blue-500/60 transition-colors"
           />
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3">
             <button
               type="button"
               onClick={handlePreview}
               disabled={!rawJson.trim()}
-              className="inline-flex items-center gap-1.5 text-xs font-medium bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 px-3.5 py-2 rounded-xl hover:opacity-90 active:scale-[0.97] transition-all touch-manipulation disabled:opacity-45 cursor-pointer"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 text-xs font-medium bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 px-3.5 py-2.5 sm:py-2 rounded-xl hover:opacity-90 active:scale-[0.97] transition-all touch-manipulation disabled:opacity-45 cursor-pointer"
             >
               Preview slots
             </button>
@@ -176,7 +199,7 @@ export function TimetableImporter({ classId }: { classId: string }) {
 
           {preview.length > 0 && (
             <div className="pt-4 border-t border-[var(--line)] space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-[var(--muted)] tabular">
                   Review {preview.length} extracted slots
                 </span>
@@ -184,19 +207,19 @@ export function TimetableImporter({ classId }: { classId: string }) {
                   type="button"
                   onClick={handleSave}
                   disabled={saving}
-                  className="inline-flex items-center gap-1.5 text-xs font-medium bg-emerald-600 text-white px-3.5 py-1.5 rounded-xl hover:bg-emerald-500 active:scale-[0.97] transition-all touch-manipulation disabled:opacity-60 cursor-pointer"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 text-xs font-medium bg-emerald-600 text-white px-3.5 py-2 sm:py-1.5 rounded-xl hover:bg-emerald-500 active:scale-[0.97] transition-all touch-manipulation disabled:opacity-60 cursor-pointer"
                 >
                   {saving ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin"/>
                   ) : (
                     <Upload className="h-3.5 w-3.5"/>
                   )}
-                  Save to timetable
+                  {classId ? 'Save to timetable' : 'Create class & save timetable'}
                 </button>
               </div>
 
               <div className="overflow-x-auto rounded-xl border border-[var(--line)]">
-                <table className="w-full text-xs text-left">
+                <table className="w-full min-w-[540px] text-xs text-left">
                   <thead className="font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--muted)] bg-black/[0.02] dark:bg-white/[0.025] border-b border-[var(--line)]">
                     <tr>
                       <th className="py-2.5 px-3">Day</th>
