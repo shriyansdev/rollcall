@@ -14,7 +14,6 @@ import { ThemeToggle } from '@/components/ThemeToggle'
 import { ClassOnboarding } from '@/components/ClassOnboarding'
 import { ProgressRing } from '@/components/ProgressRing'
 import { CopyInviteCode } from '@/components/CopyInviteCode'
-import { RollCallLogo } from '@/components/RollCallLogo'
 import {
   calculateGroupedAttendance,
   type RawAttendanceEntry,
@@ -231,7 +230,26 @@ export default async function DashboardPage() {
       <header className="sticky top-0 z-30 backdrop-blur-xl bg-[var(--canvas)]/75 border-b border-[var(--line)]">
         <div className="max-w-5xl mx-auto px-5 h-14 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <RollCallLogo />
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 32 32"
+              fill="none"
+              className="h-6 w-6 shrink-0"
+            >
+              <rect
+                width="32"
+                height="32"
+                rx="8"
+                className="fill-zinc-950 dark:fill-white"
+              />
+              <path
+                d="M9.5 16.5L13.8 20.8L22.5 11.2"
+                strokeWidth="3"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="stroke-white dark:stroke-zinc-950"
+              />
+            </svg>
             <span className="font-semibold tracking-[-0.02em] text-sm">
               RollCall
             </span>
