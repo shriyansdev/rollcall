@@ -3,7 +3,6 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/utils/supabase/server'
 import { ArrowLeft, Shield } from 'lucide-react'
 import { ThemeToggle } from '@/components/ThemeToggle'
-import { CopyInviteCode } from '@/components/CopyInviteCode'
 import { TimetableImporter } from '@/components/TimetableImporter'
 import { TimetableManager } from '@/components/TimetableManager'
 import { AddExtraLecture } from '@/components/AddExtraLecture'
@@ -56,7 +55,7 @@ export default async function ManageClassPage({
   const { data: membership } = await supabase
     .from('class_members')
     .select(
-      'role, classes ( id, name, department, semester, academic_year, invite_code )'
+      'role, classes ( id, name, department, semester, academic_year )'
     )
     .eq('class_id', classId)
     .eq('user_id', user.id)
@@ -220,12 +219,12 @@ export default async function ManageClassPage({
       <header className="sticky top-0 z-30 backdrop-blur-xl bg-[var(--canvas)]/75 border-b border-[var(--line)]">
         <div className="max-w-5xl mx-auto px-5 h-14 flex items-center justify-between">
           <Link
-           href="/dashboard"
+            href="/dashboard"
             className="inline-flex items-center gap-2 text-xs font-medium text-[var(--muted)] hover:text-[var(--ink)] active:scale-[0.97] transition-all touch-manipulation"
-           >
-           <ArrowLeft className="h-3.5 w-3.5" />
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
             Dashboard
-           </Link>
+          </Link>
           <div className="flex items-center gap-2">
             <PendingRequestsButton
               classId={classId}
@@ -238,36 +237,22 @@ export default async function ManageClassPage({
 
       <main className="max-w-5xl w-full mx-auto px-5 py-9 flex-1 space-y-10">
         {/* Editorial Header */}
-        <div className="flex flex-wrap items-end justify-between gap-5 pb-6 border-b border-[var(--line)]">
-          <div>
-            <div className="flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.12em] text-[var(--muted)] mb-2">
-              <span className="inline-flex items-center gap-1 text-blue-600 dark:text-blue-400">
-                <Shield className="h-3 w-3" /> CR
-              </span>
-              <span>·</span>
-              <span>{cls.name}</span>
-              <span>·</span>
-              <span>Sem {cls.semester}</span>
-            </div>
-            <h1 className="text-3xl font-semibold tracking-[-0.03em]">
-              CR Panel
-            </h1>
-            <p className="text-sm text-[var(--muted)] mt-1">
-              Manage invite codes, holidays, one-off extra lectures, cancellations, and the timetable.
-            </p>
+        <div className="pb-6 border-b border-[var(--line)]">
+          <div className="flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.12em] text-[var(--muted)] mb-2">
+            <span className="inline-flex items-center gap-1 text-blue-600 dark:text-blue-400">
+              <Shield className="h-3 w-3" /> CR
+            </span>
+            <span>·</span>
+            <span>{cls.name}</span>
+            <span>·</span>
+            <span>Sem {cls.semester}</span>
           </div>
-
-          {cls.invite_code && (
-            <div className="surface-card rounded-xl px-4 py-2.5 flex flex-col items-end gap-1.5">
-              <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--muted)]">
-                Invite code
-              </span>
-              <CopyInviteCode
-                code={cls.invite_code}
-                className="text-sm tracking-[0.22em]"
-              />
-            </div>
-          )}
+          <h1 className="text-3xl font-semibold tracking-[-0.03em]">
+            CR Panel
+          </h1>
+          <p className="text-sm text-[var(--muted)] mt-1">
+            Manage holidays, one-off extra lectures, cancellations, and the timetable.
+          </p>
         </div>
 
         {/* Section 01: Holidays, Extra & Cancelled Lectures */}
