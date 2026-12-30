@@ -56,6 +56,17 @@ export function SuggestChangeButton({
     setMounted(true)
   }, [])
 
+  useEffect(() => {
+    if (!open) return
+
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+
+    return () => {
+      document.body.style.overflow = prevOverflow
+    }
+  }, [open])
+
   function handleOpen() {
     setExtraDate(selectedDate)
     if (
@@ -110,14 +121,14 @@ export function SuggestChangeButton({
     open && mounted
       ? createPortal(
           <div
-            className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center sm:p-6 bg-black/50 backdrop-blur-[2px]"
+            className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center sm:p-6 bg-black/50 backdrop-blur-[2px] overscroll-none touch-none"
             onClick={() => setOpen(false)}
           >
             <div
               role="dialog"
               aria-modal="true"
               onClick={(e) => e.stopPropagation()}
-              className="surface-card w-full sm:max-w-md max-h-[85dvh] sm:max-h-[calc(100dvh-3rem)] flex flex-col overflow-hidden bg-[var(--canvas)] text-[var(--ink)] border border-[var(--line)] rounded-t-2xl sm:rounded-2xl shadow-2xl"
+              className="surface-card touch-auto w-full sm:max-w-md max-h-[85dvh] sm:max-h-[calc(100dvh-3rem)] flex flex-col overflow-hidden bg-[var(--canvas)] text-[var(--ink)] border border-[var(--line)] rounded-t-2xl sm:rounded-2xl shadow-2xl"
             >
               <div className="shrink-0 px-5 pt-5 pb-3.5 space-y-3 border-b border-[var(--line)]">
                 <div className="flex items-start justify-between gap-3">
