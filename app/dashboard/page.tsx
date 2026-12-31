@@ -12,6 +12,7 @@ import {
   Check,
 } from 'lucide-react'
 import { ThemeToggle } from '@/components/ThemeToggle'
+import { InstallPrompt } from '@/components/InstallPrompt'
 import { ClassOnboarding } from '@/components/ClassOnboarding'
 import { ProgressRing } from '@/components/ProgressRing'
 import { CopyInviteCode } from '@/components/CopyInviteCode'
@@ -315,6 +316,8 @@ export default async function DashboardPage() {
                 )}
               </Link>
             )}
+
+            <InstallPrompt />
 
             <NotificationBell
               initialNotifications={(notifications || []) as NotificationItem[]}
