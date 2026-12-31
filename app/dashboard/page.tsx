@@ -317,7 +317,9 @@ export default async function DashboardPage() {
               </Link>
             )}
 
-            <InstallPrompt />
+            <div className={isAdmin || crClass ? 'hidden sm:block' : 'block'}>
+              <InstallPrompt />
+            </div>
 
             <NotificationBell
               initialNotifications={(notifications || []) as NotificationItem[]}
@@ -341,6 +343,12 @@ export default async function DashboardPage() {
       </header>
 
       <main className="max-w-5xl w-full mx-auto px-5 py-10 flex-1">
+        {(isAdmin || crClass) && (
+          <div className="sm:hidden flex justify-end mb-4">
+            <InstallPrompt />
+          </div>
+        )}
+
         {/* Editorial Header */}
         <div className="flex flex-wrap items-end justify-between gap-4 pb-7 mb-8 border-b border-[var(--line)]">
           <div>
